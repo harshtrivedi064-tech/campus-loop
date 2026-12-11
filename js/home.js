@@ -32,15 +32,31 @@ function initializeHomeAccount() {
         logoutButton.hidden = true;
         dashboardLink.hidden = true;
         toolsDashboardLink.hidden = true;
+        document.querySelectorAll('[data-admin-only]').forEach(el => {
+            el.hidden = true;
+        });
         return;
     }
 
-    const isStudent = user.role === 'student';
+    const isStudent = ['student', 'coordinator'].includes(user.role);
     const isAdmin = user.role === 'admin';
-    const accountTarget = isAdmin ? 'admin.html' : isStudent ? 'dashboard.html' : 'profile.html';
-    const startTarget = isAdmin ? 'admin.html' : isStudent ? 'dashboard.html' : 'feed.html';
-    const accountLabel = isAdmin ? 'Student ERP' : isStudent ? 'Dashboard' : 'My profile';
-    const startLabel = isAdmin ? 'Open Student ERP' : isStudent ? 'Open dashboard' : 'Open community';
+    const accountTarget = isAdmin ? 'admin.html' : isStudent ? 'dashboard.html' : 'events.html';
+    const startTarget = isAdmin ? 'admin.html' : isStudent ? 'dashboard.html' : 'events.html';
+    const accountLabel = isAdmin ? 'Campus ERP' : isStudent ? 'Dashboard' : 'Events & Gallery';
+    const startLabel = isAdmin ? 'Open Campus ERP' : isStudent ? 'Open dashboard' : 'Open workspace';
+
+    document.querySelectorAll('[data-admin-only]').forEach(el => {
+        el.hidden = !isAdmin;
+    });
+    const erpOrbitNode = document.getElementById('orbitPrimaryNode');
+    if (erpOrbitNode && isAdmin) {
+        erpOrbitNode.href = 'admin.html';
+        erpOrbitNode.dataset.code = 'ERP // 01';
+        erpOrbitNode.dataset.sub = 'CAMPUS ERP';
+        erpOrbitNode.querySelector('.tk-orbit-link-glyph').textContent = '⛨';
+        erpOrbitNode.querySelector('strong').textContent = 'Campus ERP';
+        erpOrbitNode.querySelector('small').textContent = 'Roles & admissions';
+    }
 
     document.getElementById('dashboardGreeting').textContent = `Welcome back, ${user.name.trim()}.`;
     document.getElementById('dashboardGreeting').hidden = false;

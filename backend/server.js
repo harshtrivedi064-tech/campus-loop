@@ -130,6 +130,39 @@ app.get('/uploads/profiles/:filename', asyncHandler(async (req, res, next) => {
   res.type(photo.content_type).send(photo.data);
 }));
 
+app.get('/uploads/event-media/:filename', asyncHandler(async (req, res, next) => {
+  const media = await db.readEventMedia(req.params.filename);
+  if (!media) return next();
+
+  const total = media.data.length;
+  const range = req.headers.range;
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Accept-Ranges', 'bytes');
+  res.setHeader('Cache-Control', 'public, max-age=86400, immutable');
+
+  if (range) {
+    const match = range.match(/^bytes=(\d*)-(\d*)$/);
+    if (!match) {
+      res.setHeader('Content-Range', `bytes */${total}`);
+      return res.status(416).end();
+    }
+    const start = match[1] ? Number(match[1]) : 0;
+    const end = match[2] ? Math.min(Number(match[2]), total - 1) : total - 1;
+    if (start >= total || end < start) {
+      res.setHeader('Content-Range', `bytes */${total}`);
+      return res.status(416).end();
+    }
+    res.status(206);
+    res.setHeader('Content-Range', `bytes ${start}-${end}/${total}`);
+    res.setHeader('Content-Length', end - start + 1);
+    res.type(media.content_type).send(media.data.subarray(start, end + 1));
+    return;
+  }
+
+  res.setHeader('Content-Length', total);
+  res.type(media.content_type).send(media.data);
+}));
+
 app.get('/', (req, res) => {
   res.sendFile(path.join(rootDir, 'index.html'));
 });

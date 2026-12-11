@@ -4,11 +4,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101827">
-  <title>Campus Loop | Events</title>
+  <meta name="theme-color" content="#05070c">
+  <title>Events &amp; Gallery | Campus Loop</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/app-navigation.css">
   <link rel="stylesheet" href="css/techkriti-theme.css">
+  <link rel="stylesheet" href="css/events.css">
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
 </head>
 
@@ -17,33 +18,27 @@
     <h2 class="logo">Campus Loop</h2>
     <div class="nav-links">
       <a href="index.html">Home</a>
-      <a href="dashboard.html">Dashboard</a>
-      <a href="feed.html">Feed</a>
-      <a href="attendance.html">Attendance</a>
       <a href="events.html" aria-current="page">Events</a>
-      <a href="internships.html">Internships</a>
-      <a href="mcq.html">MCQ Maker</a>
-      <a href="ai-chat.html">AI Chat</a>
-      <a href="resume.html">Resume Builder</a>
-      <a href="profile.html">My Profile</a>
       <a href="#" id="logoutLink">Logout</a>
     </div>
   </nav>
 
   <main class="events-main">
-    <header class="events-hero">
-      <p class="eyebrow">YOUR CAMPUS. YOUR COMMUNITY.</p>
-      <h1>Discover what's <span>happening.</span></h1>
-      <p>Find workshops, competitions, festivals and opportunities to connect.</p>
+    <header class="events-hero tk-hud" data-reveal>
+      <div>
+        <p class="eyebrow">CAMPUS LIFE // EVENTS, GALLERY &amp; VIDEOS</p>
+        <h1>Events &amp; <span>Media Gallery</span></h1>
+        <p>Explore upcoming hackathons, workshops, and fests — plus browse event photos and highlight videos.</p>
+      </div>
       <div class="event-summary" id="eventSummary"></div>
     </header>
 
-    <section class="admin-event-panel" id="adminPanel" hidden>
+    <section class="admin-event-panel tk-hud" id="adminPanel" hidden data-reveal>
       <div class="section-heading">
         <div>
-          <p class="eyebrow">EVENT ORGANIZER WORKSPACE</p>
+          <p class="eyebrow">EVENT ORGANIZER WORKSPACE (ADMIN · HOD · FACULTY)</p>
           <h2>Create a campus event</h2>
-          <p>Add the details and a photo for students to discover.</p>
+          <p style="margin:4px 0 0;color:var(--tk-muted);font-size:13px;">Publish an event card with banner photo. You can add gallery photos &amp; videos below.</p>
         </div>
       </div>
 
@@ -51,14 +46,14 @@
         <div class="form-grid">
           <label>
             Event title *
-            <input id="eventTitle" name="title" type="text" maxlength="80" placeholder="e.g. Annual Tech Fest" required>
+            <input id="eventTitle" name="title" type="text" maxlength="80" placeholder="e.g. Techkriti Campus Hackathon" required>
           </label>
           <label>
-            Date * <small class="event-field-hint">Choose a date from the calendar.</small>
+            Date * <small class="event-field-hint">Select event date</small>
             <input id="eventDate" name="date" type="date" required>
           </label>
           <label>
-            Time * <small class="event-field-hint">Choose the event start time.</small>
+            Time * <small class="event-field-hint">Event start time</small>
             <input id="eventTime" name="time" type="time" required>
           </label>
           <label>
@@ -74,7 +69,7 @@
         </label>
 
         <label>
-          Event photo (JPG, PNG, WEBP or GIF; max 5 MB)
+          Cover photo (JPG, PNG, WEBP or GIF; max 5 MB)
           <input id="eventPhoto" name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
         </label>
         <div id="eventPhotoPreview" class="event-photo-preview" hidden>
@@ -82,22 +77,24 @@
           <button id="removeEventPhoto" class="event-photo-remove" type="button">Remove photo</button>
         </div>
 
-        <button type="submit" id="addEventButton">Publish event</button>
+        <div>
+          <button type="submit" id="addEventButton">Publish Event ↗</button>
+        </div>
         <p id="formMessage" class="form-message" role="status"></p>
       </form>
     </section>
 
-    <section class="upcoming-section">
+    <section class="upcoming-section tk-hud" data-reveal>
       <div class="section-heading">
         <div>
           <p class="eyebrow">MARK YOUR CALENDAR</p>
           <h2 id="eventsHeading">Upcoming events</h2>
         </div>
-        <span class="section-note">Made for campus life</span>
+        <a class="tk-action-btn" href="#eventGallerySection">Open Media Gallery ↘</a>
       </div>
       <div class="event-filters">
         <label class="event-search-label" for="eventSearch">Find an event
-          <input id="eventSearch" type="search" placeholder="Search title, venue, or host">
+          <input id="eventSearch" type="search" placeholder="Search title, venue, or host...">
         </label>
         <label for="eventTimeFilter">Show
           <select id="eventTimeFilter">
@@ -106,16 +103,76 @@
             <option value="past">Past events</option>
           </select>
         </label>
-        <button id="clearEventFilters" class="event-filter-reset" type="button">Clear filters</button>
+        <button id="clearEventFilters" class="event-filter-reset" type="button">Reset</button>
       </div>
       <p id="eventResultCount" class="event-result-count" aria-live="polite"></p>
       <div id="eventList" class="event-list" aria-live="polite">
         <p class="muted">Loading events...</p>
       </div>
     </section>
+
+    <section class="gallery-section tk-hud" id="eventGallerySection" data-reveal>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">MEDIA ARCHIVE // PHOTOS &amp; HIGHLIGHT VIDEOS</p>
+          <h2>Event Gallery &amp; Videos</h2>
+        </div>
+        <span id="galleryCountBadge" class="tk-hud-badge">0 MEDIA ITEMS</span>
+      </div>
+
+      <div id="galleryUploadPanel" class="gallery-upload-card" hidden>
+        <p class="eyebrow" style="margin:0;color:var(--tk-amber) !important;">UPLOAD MEDIA // ADMIN · HOD · FACULTY ONLY</p>
+        <form id="galleryUploadForm">
+          <div class="gallery-upload-grid">
+            <label>Select event *
+              <select id="galleryEventSelect" required></select>
+            </label>
+            <label>Photo or Video * (JPG/PNG/WEBP/GIF or MP4/WEBM/MOV, max 35 MB)
+              <input id="galleryMediaInput" type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,video/x-m4v" required>
+            </label>
+            <label>Caption (optional)
+              <input id="galleryCaptionInput" type="text" maxlength="140" placeholder="e.g. Robotics finale highlights">
+            </label>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:12px;">
+            <button id="galleryUploadBtn" type="submit" class="tk-action-btn">Upload to Gallery ⇪</button>
+            <span id="galleryUploadStatus" class="form-message" role="status"></span>
+          </div>
+        </form>
+      </div>
+
+      <div class="gallery-filter-bar">
+        <div class="gallery-chips" role="tablist" aria-label="Filter gallery media">
+          <button type="button" class="gallery-chip active" data-media-type="all">All Media</button>
+          <button type="button" class="gallery-chip" data-media-type="image">Photos</button>
+          <button type="button" class="gallery-chip" data-media-type="video">Videos</button>
+        </div>
+        <select id="galleryFilterEvent" aria-label="Filter gallery by event" style="min-width:210px;">
+          <option value="all">All events</option>
+        </select>
+      </div>
+
+      <div id="eventGalleryGrid" class="gallery-grid" aria-live="polite">
+        <p class="muted">Loading campus gallery...</p>
+      </div>
+    </section>
   </main>
 
-  <footer class="events-footer">Campus Loop · Connect. Discover. Participate.</footer>
+  <dialog id="mediaLightboxDialog" class="gallery-lightbox" aria-labelledby="lightboxTitle">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;">
+      <div>
+        <span class="eyebrow" id="lightboxMeta" style="font-size:10px;">EVENT MEDIA</span>
+        <h3 id="lightboxTitle" style="margin:4px 0 0;font-size:17px;"></h3>
+      </div>
+      <button type="button" id="closeLightboxBtn" class="erp-dialog-close" style="width:36px;height:36px;border-radius:7px;border:1px solid var(--tk-border);background:rgba(255,255,255,0.06);color:#fff;font-size:18px;cursor:pointer;">×</button>
+    </div>
+    <div id="lightboxMediaWrap" class="gallery-lightbox-media"></div>
+    <p id="lightboxCaption" style="margin:10px 0 0;color:#cbd5e1;font-size:13px;"></p>
+  </dialog>
+
+  <footer class="events-footer">Campus Loop OS · Events &amp; Media Gallery</footer>
+
   <script src="js/motion.js"></script>
   <script src="js/shell.js"></script>
   <script src="js/events.js"></script>

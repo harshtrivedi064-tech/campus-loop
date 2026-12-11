@@ -280,7 +280,8 @@ function renderAttendanceReport() {
     table.className = 'attendance-report-table';
     const head = document.createElement('thead');
     const headerRow = document.createElement('tr');
-    const columns = attendanceUser.role === 'instructor'
+    const isTeacher = ['instructor', 'faculty', 'hod'].includes(attendanceUser.role);
+    const columns = isTeacher
         ? ['Date', 'Class', 'Student', 'Email', 'Status']
         : ['Date', 'Class', 'Instructor', 'Status'];
     columns.forEach(column => addAttendanceText(headerRow, 'th', '', column));
@@ -290,7 +291,7 @@ function renderAttendanceReport() {
     const body = document.createElement('tbody');
     filteredAttendanceReport.forEach(record => {
         const row = document.createElement('tr');
-        const values = attendanceUser.role === 'instructor'
+        const values = isTeacher
             ? [record.date, record.className, record.student, record.email, record.status]
             : [record.date, record.className, record.instructor, record.status];
         values.forEach((value, index) => {
@@ -314,7 +315,7 @@ async function loadAttendanceReport() {
     document.getElementById('reportResults').textContent = 'Loading report...';
 
     try {
-        if (attendanceUser.role === 'instructor') {
+        if (['instructor', 'faculty', 'hod'].includes(attendanceUser.role)) {
             attendanceReportRecords = await attendanceRequest('/attendance/report');
         } else {
             const records = await attendanceRequest('/attendance/mine');
@@ -354,7 +355,7 @@ function exportAttendanceReport() {
         return;
     }
 
-    const instructorReport = attendanceUser.role === 'instructor';
+    const instructorReport = ['instructor', 'faculty', 'hod'].includes(attendanceUser.role);
     const headers = instructorReport
         ? ['Date', 'Class', 'Student', 'Email', 'Status']
         : ['Date', 'Class', 'Instructor', 'Status'];
@@ -837,7 +838,7 @@ function initializeAttendance() {
         return;
     }
 
-    if (attendanceUser.role === 'instructor') {
+    if (['instructor', 'faculty', 'hod'].includes(attendanceUser.role)) {
         document.getElementById('instructorView').hidden = false;
         initializeAttendanceReports();
         document.getElementById('sessionForm').addEventListener(

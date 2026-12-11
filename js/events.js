@@ -1,11 +1,10 @@
-
 const API = /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)
   ? 'http://localhost:3000'
   : '';
 const token = localStorage.getItem('token');
+const ORGANIZER_ROLES = ['admin', 'hod', 'faculty', 'instructor'];
 
 let currentUser = null;
-
 try {
   currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
 } catch {
@@ -37,17 +36,20 @@ async function apiRequest(path, method = 'GET', body) {
   }
 
   const data = await res.json().catch(() => ({}));
-
   if (!res.ok) {
     throw new Error(data.error || 'Something went wrong.');
   }
-
   return data;
 }
 
 const el = id => document.getElementById(id);
 let eventPhotoPreviewUrl = null;
 let allEvents = [];
+let galleryMediaFilter = 'all';
+
+function isOrganizer() {
+  return Boolean(currentUser && ORGANIZER_ROLES.includes(currentUser.role));
+}
 
 function addText(parent, tag, className, text) {
   const node = document.createElement(tag);
@@ -71,18 +73,26 @@ function renderSummary(events) {
     return timestamp !== null && timestamp >= Date.now();
   });
 
+  const mediaTotal = events.reduce((acc, ev) => acc + (Array.isArray(ev.gallery) ? ev.gallery.length : 0), 0);
+
   const total = document.createElement('div');
   total.className = 'summary-stat';
   addText(total, 'strong', '', String(events.length));
   addText(total, 'span', '', 'Events listed');
   summary.appendChild(total);
 
+  const mediaBox = document.createElement('div');
+  mediaBox.className = 'summary-stat';
+  addText(mediaBox, 'strong', '', String(mediaTotal));
+  addText(mediaBox, 'span', '', 'Photos & videos');
+  summary.appendChild(mediaBox);
+
   const next = document.createElement('div');
   next.className = 'summary-stat';
-  addText(next, 'strong', '', nextEvent ? nextEvent.title : 'Nothing scheduled');
+  addText(next, 'strong', '', nextEvent ? nextEvent.title : 'Check gallery');
   addText(next, 'span', '', nextEvent
     ? `${nextEvent.date} · ${nextEvent.time}`
-    : 'Check back for updates');
+    : 'Upcoming schedule');
   summary.appendChild(next);
 }
 
@@ -95,7 +105,7 @@ function renderRsvpButtons(event) {
     {
       key: 'going',
       label: event.userRsvp === 'going'
-        ? event.userRegistration ? 'Registered · Edit details' : 'Complete registration'
+        ? event.userRegistration ? 'Registered · Edit' : 'Complete registration'
         : 'Register / Going'
     },
     { key: 'interested', label: 'Interested' },
@@ -106,7 +116,6 @@ function renderRsvpButtons(event) {
     button.className = 'rsvp-option';
     button.textContent = label;
     button.setAttribute('aria-pressed', String(event.userRsvp === key));
-
     if (event.userRsvp === key) button.classList.add('active');
 
     button.addEventListener('click', async () => {
@@ -147,7 +156,7 @@ function createRegistrationForm(event) {
 
   addText(form, 'h4', '', 'Quick event registration');
   addText(form, 'p', 'registration-intro',
-    'Confirm your details to register. Your name and email are pre-filled and shared with the event organizer.');
+    'Confirm your details to register for this event.');
 
   const savedDetails = event.userRegistration || {};
   [
@@ -204,7 +213,7 @@ function createRegistrationForm(event) {
   submit.textContent = 'Confirm registration';
   const cancel = document.createElement('button');
   cancel.type = 'button';
-  cancel.className = 'registration-cancel';
+  cancel.className = 'rsvp-option';
   cancel.textContent = 'Cancel';
   cancel.addEventListener('click', () => {
     form.hidden = true;
@@ -224,7 +233,7 @@ async function submitEventRegistration(submitEvent) {
   const submit = form.querySelector('.registration-submit');
   const message = form.querySelector('.registration-message');
   if (!event) {
-    message.textContent = 'This event is no longer available. Refresh and try again.';
+    message.textContent = 'This event is no longer available.';
     return;
   }
 
@@ -320,12 +329,12 @@ function renderEvent(event) {
     image.addEventListener('error', () => {
       image.remove();
       cover.classList.add('event-cover-empty');
-      cover.textContent = 'Campus Loop Event';
+      cover.textContent = 'CAMPUS LOOP EVENT';
     }, { once: true });
     cover.appendChild(image);
   } else {
     cover.classList.add('event-cover-empty');
-    cover.textContent = 'Campus Loop Event';
+    cover.textContent = 'CAMPUS LOOP EVENT';
   }
 
   const content = document.createElement('div');
@@ -357,22 +366,53 @@ function renderEvent(event) {
   counts.className = 'attendee-info';
   addText(counts, 'span', '', `Going: ${event.attendingCount || 0}`);
   addText(counts, 'span', '', `Interested: ${event.interestedCount || 0}`);
+  const galleryList = Array.isArray(event.gallery) ? event.gallery : [];
+  if (galleryList.length) {
+    addText(counts, 'span', '', `Gallery: ${galleryList.length} item${galleryList.length === 1 ? '' : 's'}`);
+  }
 
   const footer = document.createElement('div');
   footer.className = 'event-footer';
-  addText(footer, 'span', '', `Hosted by ${event.organizer || 'Campus Loop'}`);
+  addText(footer, 'span', '', `Host: ${event.organizer || 'Campus Loop'}`);
 
-  if (currentUser.role === 'admin' || event.organizerId === currentUser.id) {
-    footer.appendChild(createOrganizerRegistrationPanel(event));
+  const footerBtns = document.createElement('div');
+  footerBtns.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;';
+
+  if (galleryList.length) {
+    const gBtn = document.createElement('button');
+    gBtn.type = 'button';
+    gBtn.className = 'event-gallery-btn';
+    gBtn.textContent = `View Gallery (${galleryList.length})`;
+    gBtn.addEventListener('click', () => {
+      el('galleryFilterEvent').value = event.id;
+      renderGallery();
+      el('eventGallerySection').scrollIntoView({ behavior: 'smooth' });
+    });
+    footerBtns.appendChild(gBtn);
+  }
+
+  if (isOrganizer()) {
+    const addMediaBtn = document.createElement('button');
+    addMediaBtn.type = 'button';
+    addMediaBtn.className = 'event-gallery-btn';
+    addMediaBtn.textContent = '+ Upload Media';
+    addMediaBtn.addEventListener('click', () => {
+      el('galleryEventSelect').value = event.id;
+      el('eventGallerySection').scrollIntoView({ behavior: 'smooth' });
+      el('galleryMediaInput').focus();
+    });
+    footerBtns.appendChild(addMediaBtn);
+  }
+
+  if (['admin', 'hod'].includes(currentUser.role) || event.organizerId === currentUser.id) {
+    footerBtns.appendChild(createOrganizerRegistrationPanel(event));
 
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.className = 'delete-btn';
-    remove.textContent = 'Delete event';
-
+    remove.textContent = 'Delete';
     remove.addEventListener('click', async () => {
       if (!confirm(`Delete "${event.title}"?`)) return;
-
       try {
         await apiRequest(`/events/${encodeURIComponent(event.id)}`, 'DELETE');
         await loadEvents();
@@ -380,14 +420,15 @@ function renderEvent(event) {
         alert(error.message);
       }
     });
-
-    footer.appendChild(remove);
+    footerBtns.appendChild(remove);
   }
+
+  footer.appendChild(footerBtns);
 
   card.append(cover, content);
   content.append(counts);
   if (isPast) {
-    addText(content, 'p', 'event-registration-closed', 'Registration has closed.');
+    addText(content, 'p', 'event-registration-closed', 'Registration closed.');
   } else {
     content.append(renderRsvpButtons(event));
   }
@@ -436,6 +477,150 @@ function renderFilteredEvents() {
   filtered.forEach(event => list.appendChild(renderEvent(event)));
 }
 
+function syncGallerySelectors() {
+  const uploadSel = el('galleryEventSelect');
+  const filterSel = el('galleryFilterEvent');
+  const prevFilter = filterSel.value || 'all';
+  const prevUpload = uploadSel.value || '';
+
+  uploadSel.replaceChildren();
+  filterSel.replaceChildren();
+
+  const allOpt = document.createElement('option');
+  allOpt.value = 'all';
+  allOpt.textContent = 'All events';
+  filterSel.appendChild(allOpt);
+
+  allEvents.forEach(ev => {
+    const opt1 = document.createElement('option');
+    opt1.value = ev.id;
+    opt1.textContent = `${ev.title} (${ev.date})`;
+    uploadSel.appendChild(opt1);
+
+    const opt2 = document.createElement('option');
+    opt2.value = ev.id;
+    opt2.textContent = ev.title;
+    filterSel.appendChild(opt2);
+  });
+
+  if (prevFilter && [...filterSel.options].some(o => o.value === prevFilter)) {
+    filterSel.value = prevFilter;
+  }
+  if (prevUpload && [...uploadSel.options].some(o => o.value === prevUpload)) {
+    uploadSel.value = prevUpload;
+  }
+}
+
+function openLightbox(entry) {
+  const dialog = el('mediaLightboxDialog');
+  const wrap = el('lightboxMediaWrap');
+  wrap.replaceChildren();
+
+  el('lightboxMeta').textContent = `${entry.eventTitle} · ${entry.mediaType.toUpperCase()}`;
+  el('lightboxTitle').textContent = entry.caption || entry.eventTitle;
+  el('lightboxCaption').textContent =
+    `Uploaded by ${entry.uploadedBy || 'Campus Staff'}${entry.uploadedByRole ? ` (${entry.uploadedByRole.toUpperCase()})` : ''}`;
+
+  if (entry.mediaType === 'video') {
+    const vid = document.createElement('video');
+    vid.src = API + entry.url;
+    vid.controls = true;
+    vid.playsInline = true;
+    vid.autoplay = true;
+    wrap.appendChild(vid);
+  } else {
+    const img = document.createElement('img');
+    img.src = API + entry.url;
+    img.alt = entry.caption || entry.eventTitle;
+    wrap.appendChild(img);
+  }
+
+  dialog.showModal();
+}
+
+function renderGallery() {
+  const grid = el('eventGalleryGrid');
+  const selectedEventId = el('galleryFilterEvent').value;
+
+  const items = [];
+  allEvents.forEach(ev => {
+    (Array.isArray(ev.gallery) ? ev.gallery : []).forEach(m => {
+      items.push({ ...m, eventId: ev.id, eventTitle: ev.title, eventDate: ev.date });
+    });
+  });
+
+  const filtered = items
+    .filter(item => selectedEventId === 'all' || item.eventId === selectedEventId)
+    .filter(item => galleryMediaFilter === 'all' || item.mediaType === galleryMediaFilter)
+    .sort((a, b) => String(b.uploadedAt || '').localeCompare(String(a.uploadedAt || '')));
+
+  el('galleryCountBadge').textContent = `${filtered.length} MEDIA ITEM${filtered.length === 1 ? '' : 'S'}`;
+  grid.replaceChildren();
+
+  if (!filtered.length) {
+    addText(grid, 'p', 'muted', items.length
+      ? 'No photos or videos match this filter.'
+      : 'No event photos or videos uploaded yet.');
+    return;
+  }
+
+  filtered.forEach(item => {
+    const card = document.createElement('article');
+    card.className = 'gallery-item';
+
+    const mediaBox = document.createElement('div');
+    mediaBox.className = 'gallery-media-box';
+
+    const badge = document.createElement('span');
+    badge.className = `gallery-type-pill ${item.mediaType}`;
+    badge.textContent = item.mediaType === 'video' ? '▶ VIDEO' : 'IMG';
+
+    if (item.mediaType === 'video') {
+      const video = document.createElement('video');
+      video.src = API + item.url;
+      video.preload = 'metadata';
+      video.muted = true;
+      video.playsInline = true;
+      mediaBox.append(video, badge);
+    } else {
+      const img = document.createElement('img');
+      img.src = API + item.url;
+      img.alt = item.caption || item.eventTitle;
+      img.loading = 'lazy';
+      mediaBox.append(img, badge);
+    }
+
+    mediaBox.addEventListener('click', () => openLightbox(item));
+
+    const meta = document.createElement('div');
+    meta.className = 'gallery-item-meta';
+    addText(meta, 'strong', '', item.eventTitle);
+    if (item.caption) addText(meta, 'p', '', item.caption);
+    addText(meta, 'small', '',
+      `By ${item.uploadedBy || 'Staff'}${item.uploadedByRole ? ` · ${item.uploadedByRole.toUpperCase()}` : ''}`);
+
+    if (isOrganizer() && (['admin', 'hod'].includes(currentUser.role) || item.uploadedById === currentUser.id)) {
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'gallery-delete-btn';
+      del.textContent = 'Remove media';
+      del.addEventListener('click', async () => {
+        if (!confirm('Remove this item from the event gallery?')) return;
+        try {
+          await apiRequest(`/events/${encodeURIComponent(item.eventId)}/media/${encodeURIComponent(item.id)}`, 'DELETE');
+          await loadEvents();
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+      meta.appendChild(del);
+    }
+
+    card.append(mediaBox, meta);
+    grid.appendChild(card);
+  });
+}
+
 async function loadEvents() {
   const list = el('eventList');
   list.textContent = 'Loading events...';
@@ -445,20 +630,24 @@ async function loadEvents() {
     allEvents = await apiRequest('/events');
     renderSummary(allEvents);
     renderFilteredEvents();
+    syncGallerySelectors();
+    renderGallery();
   } catch (error) {
     allEvents = [];
     renderSummary(allEvents);
     el('eventResultCount').textContent = '';
     list.replaceChildren();
     addText(list, 'p', 'muted', error.message);
+    el('eventGalleryGrid').replaceChildren();
+    addText(el('eventGalleryGrid'), 'p', 'muted', error.message);
   }
 }
 
 async function addEvent(event) {
   event.preventDefault();
 
-  if (!['admin', 'instructor'].includes(currentUser.role)) {
-    el('formMessage').textContent = 'Only instructors and admins can publish events.';
+  if (!isOrganizer()) {
+    el('formMessage').textContent = 'Only Admin, HOD, and Faculty can publish events.';
     return;
   }
 
@@ -482,7 +671,6 @@ async function addEvent(event) {
   formData.append('time', el('eventTime').value);
   formData.append('location', el('eventLocation').value.trim());
   formData.append('description', el('eventDescription').value.trim());
-
   if (photo) formData.append('photo', photo);
 
   button.disabled = true;
@@ -498,6 +686,47 @@ async function addEvent(event) {
     message.textContent = error.message;
   } finally {
     button.disabled = false;
+  }
+}
+
+async function uploadGalleryMedia(e) {
+  e.preventDefault();
+  if (!isOrganizer()) return;
+  const eventId = el('galleryEventSelect').value;
+  const file = el('galleryMediaInput').files[0];
+  const caption = el('galleryCaptionInput').value.trim();
+  const status = el('galleryUploadStatus');
+  const btn = el('galleryUploadBtn');
+
+  if (!eventId) {
+    status.textContent = 'Create or select an event first.';
+    return;
+  }
+  if (!file) {
+    status.textContent = 'Choose a photo or video to upload.';
+    return;
+  }
+  if (file.size > 35 * 1024 * 1024) {
+    status.textContent = 'File must be 35 MB or smaller.';
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append('media', file);
+  if (caption) formData.append('caption', caption);
+
+  btn.disabled = true;
+  status.textContent = 'Uploading media...';
+  try {
+    const res = await apiRequest(`/events/${encodeURIComponent(eventId)}/media`, 'POST', formData);
+    el('galleryUploadForm').reset();
+    el('galleryEventSelect').value = eventId;
+    status.textContent = res.message || 'Uploaded to event gallery.';
+    await loadEvents();
+  } catch (err) {
+    status.textContent = err.message;
+  } finally {
+    btn.disabled = false;
   }
 }
 
@@ -538,9 +767,29 @@ function initializeEvents() {
     el('eventSearch').focus();
   });
 
-  if (['admin', 'instructor'].includes(currentUser.role)) {
+  document.querySelectorAll('.gallery-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.gallery-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      galleryMediaFilter = chip.dataset.mediaType || 'all';
+      renderGallery();
+    });
+  });
+  el('galleryFilterEvent').addEventListener('change', renderGallery);
+
+  el('closeLightboxBtn').addEventListener('click', () => {
+    el('lightboxMediaWrap').replaceChildren();
+    el('mediaLightboxDialog').close();
+  });
+  el('mediaLightboxDialog').addEventListener('close', () => {
+    el('lightboxMediaWrap').replaceChildren();
+  });
+
+  if (isOrganizer()) {
     el('adminPanel').hidden = false;
+    el('galleryUploadPanel').hidden = false;
     el('eventForm').addEventListener('submit', addEvent);
+    el('galleryUploadForm').addEventListener('submit', uploadGalleryMedia);
     el('eventPhoto').addEventListener('change', updateEventPhotoPreview);
     el('removeEventPhoto').addEventListener('click', () => {
       el('eventPhoto').value = '';

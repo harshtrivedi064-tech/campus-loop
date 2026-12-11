@@ -10,6 +10,8 @@
   const token = localStorage.getItem('token');
   const isLoggedIn = Boolean(token && currentUser && currentUser.email);
   const role = isLoggedIn ? (currentUser.role || 'student') : 'guest';
+  const isStudentTier = role === 'student' || role === 'coordinator';
+  const isStaffTier = role === 'faculty' || role === 'hod' || role === 'instructor';
 
   const initials = name => String(name || 'CL')
     .trim()
@@ -19,18 +21,27 @@
     .join('')
     .toUpperCase() || 'CL';
 
+  const roleLabels = {
+    admin: 'Admin',
+    hod: 'HOD',
+    faculty: 'Faculty',
+    instructor: 'Faculty',
+    coordinator: 'Coordinator',
+    student: 'Student'
+  };
+
   const allModules = [
-    { href: 'index.html', label: 'Home', short: 'Home', glyph: '⌂', desc: 'Campus Loop hub & showcase', roles: ['guest', 'student', 'instructor', 'admin'] },
-    { href: 'dashboard.html', label: 'Dashboard', short: 'Hub', glyph: '◈', desc: 'Personal overview & progress', roles: ['student'] },
-    { href: 'admin.html', label: 'Student ERP', short: 'ERP', glyph: '⛨', desc: 'Register & manage students', roles: ['admin'], isErp: true },
-    { href: 'feed.html', label: 'Campus Feed', short: 'Feed', glyph: '◉', desc: 'Posts, discussions & updates', roles: ['guest', 'student', 'instructor', 'admin'] },
-    { href: 'attendance.html', label: 'Attendance', short: 'Attend', glyph: '✓', desc: 'Sessions, percentages & alerts', roles: ['guest', 'student', 'instructor', 'admin'] },
-    { href: 'events.html', label: 'Events', short: 'Events', glyph: '✳', desc: 'Tech fests, workshops & RSVPs', roles: ['guest', 'student', 'instructor', 'admin'] },
-    { href: 'internships.html', label: 'Internships', short: 'Roles', glyph: '↗', desc: 'Career board & applications', roles: ['guest', 'student', 'instructor', 'admin'] },
-    { href: 'mcq.html', label: 'MCQ Engine', short: 'MCQ', glyph: 'Q', desc: 'PDF & topic quiz generator', roles: ['guest', 'student', 'instructor', 'admin'] },
-    { href: 'ai-chat.html', label: 'AI Copilot', short: 'AI', glyph: '✦', desc: 'Study assistant & code help', roles: ['guest', 'student', 'instructor', 'admin'] },
-    { href: 'resume.html', label: 'Resume Studio', short: 'CV', glyph: '▤', desc: 'ATS-ready resume & PDF export', roles: ['guest', 'student', 'instructor', 'admin'] },
-    { href: 'profile.html', label: 'My Profile', short: 'Profile', glyph: '◎', desc: 'Account, photo & activity log', roles: ['student', 'instructor', 'admin'] }
+    { href: 'index.html', label: 'Home', short: 'Home', glyph: '⌂', desc: 'Campus Loop hub & showcase', roles: ['guest', 'student', 'coordinator', 'faculty', 'hod', 'instructor', 'admin'] },
+    { href: 'dashboard.html', label: 'Dashboard', short: 'Hub', glyph: '◈', desc: 'Personal overview & progress', roles: ['student', 'coordinator'] },
+    { href: 'admin.html', label: 'User ERP', short: 'ERP', glyph: '⛨', desc: 'Enroll & manage campus roles', roles: ['admin'], isErp: true },
+    { href: 'feed.html', label: 'Campus Feed', short: 'Feed', glyph: '◉', desc: 'Posts, discussions & updates', roles: ['guest', 'student', 'coordinator', 'faculty', 'hod', 'instructor', 'admin'] },
+    { href: 'attendance.html', label: 'Attendance', short: 'Attend', glyph: '✓', desc: 'Sessions, percentages & alerts', roles: ['guest', 'student', 'coordinator', 'faculty', 'hod', 'instructor', 'admin'] },
+    { href: 'events.html', label: 'Events & Gallery', short: 'Events', glyph: '✳', desc: 'Fests, RSVPs, photos & videos', roles: ['guest', 'student', 'coordinator', 'faculty', 'hod', 'instructor', 'admin'] },
+    { href: 'internships.html', label: 'Internships', short: 'Roles', glyph: '↗', desc: 'Career board & applications', roles: ['guest', 'student', 'coordinator', 'faculty', 'hod', 'instructor', 'admin'] },
+    { href: 'mcq.html', label: 'MCQ Engine', short: 'MCQ', glyph: 'Q', desc: 'PDF & topic quiz generator', roles: ['guest', 'student', 'coordinator', 'faculty', 'hod', 'instructor', 'admin'] },
+    { href: 'ai-chat.html', label: 'AI Copilot', short: 'AI', glyph: '✦', desc: 'Study assistant & code help', roles: ['guest', 'student', 'coordinator', 'faculty', 'hod', 'instructor', 'admin'] },
+    { href: 'resume.html', label: 'Resume Studio', short: 'CV', glyph: '▤', desc: 'ATS-ready resume & PDF export', roles: ['guest', 'student', 'coordinator', 'faculty', 'hod', 'instructor', 'admin'] },
+    { href: 'profile.html', label: 'My Profile', short: 'Profile', glyph: '◎', desc: 'Account, photo & activity log', roles: ['student', 'coordinator', 'faculty', 'hod', 'instructor', 'admin'] }
   ];
 
   const visibleModules = allModules.filter(m => m.roles.includes(role));
@@ -44,6 +55,18 @@
     window.location.replace('login.html');
   }
 
+  function applyTheme(nextTheme) {
+    document.documentElement.setAttribute('data-theme', nextTheme);
+    localStorage.setItem('tkTheme', nextTheme);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', nextTheme === 'light' ? '#f1f5fb' : '#05070c');
+    window.dispatchEvent(new CustomEvent('tk-theme-change', { detail: { theme: nextTheme } }));
+    document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
+      btn.textContent = nextTheme === 'light' ? '🌙 Dark' : '☀ Light';
+      btn.setAttribute('aria-label', nextTheme === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
+    });
+  }
+
   // Build top header
   const header = document.createElement('header');
   header.className = 'tk-header';
@@ -54,7 +77,7 @@
 
   const brand = document.createElement('a');
   brand.className = 'tk-brand';
-  brand.href = role === 'admin' ? 'admin.html' : role === 'student' ? 'dashboard.html' : 'index.html';
+  brand.href = role === 'admin' ? 'admin.html' : isStudentTier ? 'dashboard.html' : isStaffTier ? 'events.html' : 'index.html';
   brand.innerHTML = `
     <span class="tk-brand-mark" aria-hidden="true">
       <svg class="tk-logo-svg" viewBox="0 0 64 64" fill="none">
@@ -96,6 +119,18 @@
   const actions = document.createElement('div');
   actions.className = 'tk-header-actions';
 
+  const currentTheme = localStorage.getItem('tkTheme') || 'dark';
+  const themeBtn = document.createElement('button');
+  themeBtn.type = 'button';
+  themeBtn.className = 'tk-theme-btn';
+  themeBtn.setAttribute('data-theme-toggle', '1');
+  themeBtn.textContent = currentTheme === 'light' ? '🌙 Dark' : '☀ Light';
+  themeBtn.addEventListener('click', () => {
+    const active = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+    applyTheme(active === 'light' ? 'dark' : 'light');
+  });
+  actions.appendChild(themeBtn);
+
   const cmdBtn = document.createElement('button');
   cmdBtn.type = 'button';
   cmdBtn.className = 'tk-cmd-trigger';
@@ -107,7 +142,7 @@
     const userChip = document.createElement('a');
     userChip.href = role === 'admin' ? 'admin.html' : 'profile.html';
     userChip.className = 'tk-user-chip';
-    userChip.title = `${currentUser.name} (${role})`;
+    userChip.title = `${currentUser.name} (${roleLabels[role] || role})`;
 
     const av = document.createElement('span');
     av.className = 'tk-user-avatar';
@@ -118,8 +153,8 @@
     nm.textContent = currentUser.name.split(' ')[0];
 
     const rp = document.createElement('span');
-    rp.className = `tk-role-pill role-${role}`;
-    rp.textContent = role;
+    rp.className = `tk-role-pill role-${role === 'admin' ? 'admin' : 'member'}`;
+    rp.textContent = roleLabels[role] || role;
 
     userChip.append(av, nm, rp);
     actions.appendChild(userChip);
@@ -153,7 +188,7 @@
         { href: 'events.html', short: 'Events', glyph: '✳' },
         { href: 'internships.html', short: 'Roles', glyph: '↗' }
       ]
-    : role === 'student'
+    : isStudentTier
     ? [
         { href: 'dashboard.html', short: 'Hub', glyph: '◈' },
         { href: 'feed.html', short: 'Feed', glyph: '◉' },
@@ -193,11 +228,19 @@
           <span class="eyebrow" style="font-size:10px;display:block;">CAMPUS LOOP // MODULES</span>
           <h2>All Connected Tools</h2>
         </div>
-        <button type="button" class="tk-sheet-close" aria-label="Close menu">×</button>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button type="button" class="tk-theme-btn" data-theme-toggle="1">${currentTheme === 'light' ? '🌙 Dark' : '☀ Light'}</button>
+          <button type="button" class="tk-sheet-close" aria-label="Close menu">×</button>
+        </div>
       </div>
       <div class="tk-sheet-grid" id="tkSheetGrid"></div>
     </div>
   `;
+
+  sheetBackdrop.querySelector('[data-theme-toggle]').addEventListener('click', () => {
+    const active = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+    applyTheme(active === 'light' ? 'dark' : 'light');
+  });
 
   const sheetGrid = sheetBackdrop.querySelector('#tkSheetGrid');
   visibleModules.forEach(mod => {
@@ -219,7 +262,7 @@
     loginTile.className = 'tk-sheet-tile';
     loginTile.innerHTML = `
       <span class="tk-sheet-icon">→</span>
-      <span><strong>Sign in</strong><small>Student, Instructor or Admin</small></span>
+      <span><strong>Sign in</strong><small>Campus portal login</small></span>
     `;
     sheetGrid.appendChild(loginTile);
   } else {
@@ -244,7 +287,7 @@
     <div class="tk-cmd-box" role="dialog" aria-modal="true" aria-label="Quick command launcher">
       <div class="tk-cmd-input-wrap">
         <span>&gt;_</span>
-        <input type="search" class="tk-cmd-input" id="tkCmdInput" placeholder="Jump to any feature (ERP, Feed, Attendance, MCQ, Resume...)" autocomplete="off">
+        <input type="search" class="tk-cmd-input" id="tkCmdInput" placeholder="Jump to any feature (Feed, Attendance, Events, MCQ, Resume...)" autocomplete="off">
       </div>
       <div class="tk-cmd-results" id="tkCmdResults"></div>
     </div>
@@ -325,6 +368,7 @@
     }
   });
 
+  applyTheme(currentTheme);
   document.body.classList.add('tk-shell-mounted');
   document.body.prepend(header);
   document.body.append(dock, sheetBackdrop, cmdBackdrop);

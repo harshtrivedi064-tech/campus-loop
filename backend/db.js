@@ -4,6 +4,7 @@ const { Pool } = require('pg');
 
 const FILE = process.env.CAMPUS_CONNECT_DATA_FILE || path.join(__dirname, 'data.json');
 const PHOTO_DIRECTORY = path.join(__dirname, 'uploads', 'events');
+const EVENT_MEDIA_DIRECTORY = path.join(__dirname, 'uploads', 'event-media');
 const PROFILE_PHOTO_DIRECTORY = path.join(__dirname, 'uploads', 'profiles');
 const POST_ATTACHMENT_DIRECTORY = path.join(__dirname, 'uploads', 'posts');
 const DATABASE_URL = process.env.DATABASE_URL;
@@ -80,10 +81,18 @@ async function ensureDatabase() {
           data BYTEA NOT NULL
         )
       `);
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS campus_loop_event_media (
+          filename TEXT PRIMARY KEY,
+          content_type TEXT NOT NULL,
+          data BYTEA NOT NULL
+        )
+      `);
       await pool.query('ALTER TABLE campus_loop_state ENABLE ROW LEVEL SECURITY');
       await pool.query('ALTER TABLE campus_loop_event_photos ENABLE ROW LEVEL SECURITY');
       await pool.query('ALTER TABLE campus_loop_profile_photos ENABLE ROW LEVEL SECURITY');
       await pool.query('ALTER TABLE campus_loop_post_attachments ENABLE ROW LEVEL SECURITY');
+      await pool.query('ALTER TABLE campus_loop_event_media ENABLE ROW LEVEL SECURITY');
       await pool.query(
         'INSERT INTO campus_loop_state (id, data) VALUES (1, $1::jsonb) ON CONFLICT (id) DO NOTHING',
         [JSON.stringify(INITIAL_DATA)]
@@ -349,6 +358,75 @@ async function deletePostAttachment(filename) {
   }
 }
 
+function validEventMediaFilename(filename) {
+  return /^[0-9a-f-]+\.(jpg|png|webp|gif|mp4|webm|mov|m4v)$/i.test(filename);
+}
+
+async function saveEventMedia(filename, contentType, data) {
+  if (!validEventMediaFilename(filename)) {
+    throw new Error('Invalid event media filename.');
+  }
+  if (pool) {
+    await ensureDatabase();
+    await pool.query(
+      'INSERT INTO campus_loop_event_media (filename, content_type, data) VALUES ($1, $2, $3)',
+      [filename, contentType, data]
+    );
+    return;
+  }
+
+  await fs.mkdir(EVENT_MEDIA_DIRECTORY, { recursive: true });
+  await fs.writeFile(path.join(EVENT_MEDIA_DIRECTORY, filename), data, { flag: 'wx' });
+}
+
+async function readEventMedia(filename) {
+  if (!validEventMediaFilename(filename)) return null;
+  if (pool) {
+    await ensureDatabase();
+    const { rows } = await pool.query(
+      'SELECT content_type, data FROM campus_loop_event_media WHERE filename = $1',
+      [filename]
+    );
+    return rows[0] || null;
+  }
+
+  try {
+    const data = await fs.readFile(path.join(EVENT_MEDIA_DIRECTORY, filename));
+    const ext = path.extname(filename).slice(1).toLowerCase();
+    const map = {
+      jpg: 'image/jpeg',
+      png: 'image/png',
+      webp: 'image/webp',
+      gif: 'image/gif',
+      mp4: 'video/mp4',
+      m4v: 'video/mp4',
+      webm: 'video/webm',
+      mov: 'video/quicktime'
+    };
+    return { content_type: map[ext] || 'application/octet-stream', data };
+  } catch (error) {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  }
+}
+
+async function deleteEventMedia(filename) {
+  if (!validEventMediaFilename(filename)) {
+    throw new Error('Invalid event media filename.');
+  }
+  if (pool) {
+    await ensureDatabase();
+    await pool.query('DELETE FROM campus_loop_event_media WHERE filename = $1', [filename]);
+    return;
+  }
+
+  try {
+    await fs.unlink(path.join(EVENT_MEDIA_DIRECTORY, filename));
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
+}
+
 async function close() {
   if (pool) await pool.end();
 }
@@ -363,6 +441,9 @@ module.exports = {
   savePhoto,
   readPhoto,
   deletePhoto,
+  saveEventMedia,
+  readEventMedia,
+  deleteEventMedia,
   saveProfilePhoto,
   readProfilePhoto,
   deleteProfilePhoto,

@@ -62,15 +62,16 @@ function handleGoogleLoginReturn() {
         const bytes = Uint8Array.from(atob(padded), character => character.charCodeAt(0));
         const user = JSON.parse(new TextDecoder().decode(bytes));
         if (!user || !Number.isSafeInteger(user.id) || !user.email ||
-            !['student', 'instructor', 'admin'].includes(user.role)) {
+            !['student', 'coordinator', 'faculty', 'hod', 'instructor', 'admin'].includes(user.role)) {
             throw new Error('Invalid Google sign-in details.');
         }
 
         localStorage.setItem('token', token);
         localStorage.setItem('currentUser', JSON.stringify(user));
+        const isStudentTier = ['student', 'coordinator'].includes(user.role);
         window.location.replace(user.role === 'admin'
             ? 'admin.html'
-            : user.role === 'student' ? 'dashboard.html' : 'feed.html');
+            : isStudentTier ? 'dashboard.html' : 'events.html');
     } catch (error) {
         showMessage('Could not complete Google sign-in. Please try again.', 'red');
     }
@@ -130,9 +131,10 @@ async function login() {
         localStorage.setItem('currentUser', JSON.stringify(data.user));
         const nextParam = new URLSearchParams(window.location.search).get('next') || '';
         const safeNext = /^[a-z0-9_-]+\.html$/i.test(nextParam) ? nextParam : '';
+        const isStudentTier = ['student', 'coordinator'].includes(data.user.role);
         window.location.href = safeNext || (data.user.role === 'admin'
             ? 'admin.html'
-            : data.user.role === 'student' ? 'dashboard.html' : 'feed.html');
+            : isStudentTier ? 'dashboard.html' : 'events.html');
     } catch (err) {
         showMessage(CONNECTION_ERROR, 'red');
     }

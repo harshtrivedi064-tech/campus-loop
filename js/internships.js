@@ -90,7 +90,7 @@ function renderInternship(internship) {
   actions.className = 'internship-actions';
   const manager = currentUser.role === 'admin' || internship.postedById === currentUser.id;
 
-  if (currentUser.role === 'student') {
+  if (['student', 'coordinator'].includes(currentUser.role)) {
     const apply = document.createElement('button');
     apply.type = 'button';
     apply.className = 'internship-primary-action';
@@ -286,7 +286,7 @@ function initializeInternships() {
     button.addEventListener('click', () => el(button.dataset.closeDialog).close());
   });
 
-  if (['admin', 'instructor'].includes(currentUser.role)) {
+  if (['admin', 'hod', 'faculty', 'instructor'].includes(currentUser.role)) {
     el('employerPanel').hidden = false;
     el('internshipForm').addEventListener('submit', publishInternship);
   }

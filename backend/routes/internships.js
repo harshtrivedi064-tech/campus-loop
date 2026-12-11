@@ -17,8 +17,8 @@ function isValidDate(value) {
 }
 
 function requireOpportunityManager(req, res, next) {
-  if (!['admin', 'instructor'].includes(req.user.role)) {
-    return res.status(403).json({ error: 'Only instructors and admins can post internships.' });
+  if (!['admin', 'hod', 'faculty', 'instructor'].includes(req.user.role)) {
+    return res.status(403).json({ error: 'Only Admin, HOD, and Faculty can post internships.' });
   }
   next();
 }
@@ -94,8 +94,8 @@ router.post('/', requireOpportunityManager, asyncHandler(async (req, res) => {
 }));
 
 router.post('/:id/applications', asyncHandler(async (req, res) => {
-  if (req.user.role !== 'student') {
-    return res.status(403).json({ error: 'Only students can apply for internships.' });
+  if (!['student', 'coordinator'].includes(req.user.role)) {
+    return res.status(403).json({ error: 'Only students and student coordinators can apply for internships.' });
   }
 
   const coverLetter = cleanText(req.body?.coverLetter);

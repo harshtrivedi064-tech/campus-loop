@@ -8,6 +8,7 @@ backend/.env.*
 .DS_Store
 Thumbs.db
 backend/uploads/events/*
+backend/uploads/event-media/*
 backend/uploads/profiles/*
 backend/uploads/posts/*
 !backend/uploads/**/.gitkeep

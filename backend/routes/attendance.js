@@ -6,9 +6,13 @@ const { verifyToken } = require('./auth');
 
 const router = express.Router();
 
+const TEACHER_ROLES = ['instructor', 'faculty', 'hod'];
+const STUDENT_ROLES = ['student', 'coordinator'];
+
 function requireRole(role) {
   return (req, res, next) => {
-    if (req.user.role !== role) {
+    const allowed = role === 'instructor' ? TEACHER_ROLES : role === 'student' ? STUDENT_ROLES : [role];
+    if (!allowed.includes(req.user.role)) {
       return res.status(403).json({ error: `This feature is only available to ${role}s.` });
     }
     next();
@@ -26,7 +30,7 @@ router.use(verifyToken);
 router.get('/students', requireRole('instructor'), asyncHandler(async (req, res) => {
   const data = await db.read();
   const students = data.users
-    .filter(user => (user.role || 'student') === 'student')
+    .filter(user => STUDENT_ROLES.includes(user.role || 'student'))
     .map(({ id, name, email }) => ({ id, name, email }));
   res.json(students);
 }));
@@ -89,7 +93,7 @@ router.post('/sessions', requireRole('instructor'), asyncHandler(async (req, res
   const selectedIds = [...new Set(studentIds)];
   const outcome = await db.update(data => {
     const students = data.users.filter(
-      user => (user.role || 'student') === 'student' && selectedIds.includes(user.id)
+      user => STUDENT_ROLES.includes(user.role || 'student') && selectedIds.includes(user.id)
     );
     if (students.length !== selectedIds.length) return { error: 'students' };
 

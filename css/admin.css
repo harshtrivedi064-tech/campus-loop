@@ -355,9 +355,38 @@
 /* Directory Filters & Table */
 .erp-filter-bar {
   display: grid;
-  grid-template-columns: minmax(0, 1.8fr) repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 16px;
+}
+
+.erp-role-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-family: var(--tk-font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: rgba(0, 229, 255, 0.12);
+  color: var(--tk-cyan);
+}
+
+.erp-role-badge.role-hod {
+  background: rgba(255, 77, 109, 0.16);
+  color: #ff8fa3;
+}
+
+.erp-role-badge.role-faculty,
+.erp-role-badge.role-instructor {
+  background: rgba(255, 138, 31, 0.16);
+  color: var(--tk-amber);
+}
+
+.erp-role-badge.role-coordinator {
+  background: rgba(16, 228, 156, 0.16);
+  color: var(--tk-emerald);
 }
 
 .student-count {

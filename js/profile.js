@@ -62,6 +62,7 @@ function renderProfile(profile) {
   overview.hidden = false;
 
   const statsContainer = document.getElementById('profileStats');
+  const isStudentTier = ['student', 'coordinator'].includes(user.role);
   const statValues = [
     ['Posts', stats.posts],
     ['Comments', stats.comments],
@@ -70,8 +71,8 @@ function renderProfile(profile) {
     ['Events hosted', stats.hostedEvents],
     ['Internship applications', stats.internshipApplications],
     ['Opportunities posted', stats.postedInternships],
-    [user.role === 'student' ? 'Attendance rate' : 'Classes taught',
-      user.role === 'student'
+    [isStudentTier ? 'Attendance rate' : 'Classes taught',
+      isStudentTier
         ? stats.attendanceRate === null ? '—' : `${stats.attendanceRate}%`
         : stats.attendanceClasses]
   ];
@@ -163,7 +164,7 @@ function renderProfile(profile) {
   } else {
     attendance.replaceChildren();
     activity.attendanceSessions.forEach(session => {
-      const detail = user.role === 'student'
+      const detail = ['student', 'coordinator'].includes(user.role)
         ? `Status: ${session.status}`
         : `${session.presentCount} present · ${session.studentCount} students`;
       profileEntry(attendance, session.className, `${session.date} · ${detail}`, '');

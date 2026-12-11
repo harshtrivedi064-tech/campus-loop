@@ -7,6 +7,8 @@ const asyncHandler = require('../async-handler');
 const { verifyToken } = require('./auth');
 
 const router = express.Router();
+const ORGANIZER_ROLES = ['admin', 'hod', 'faculty', 'instructor'];
+
 const photoTypes = {
   'image/jpeg': { extension: 'jpg', matches: buffer =>
     buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff },
@@ -18,6 +20,33 @@ const photoTypes = {
   'image/gif': { extension: 'gif', matches: buffer =>
     buffer.length >= 6 && ['GIF87a', 'GIF89a'].includes(buffer.toString('ascii', 0, 6)) }
 };
+
+const galleryMediaTypes = {
+  ...Object.fromEntries(
+    Object.entries(photoTypes).map(([k, v]) => [k, { ...v, mediaType: 'image' }])
+  ),
+  'video/mp4': {
+    extension: 'mp4',
+    mediaType: 'video',
+    matches: buffer => buffer.length >= 8 && buffer.toString('ascii', 4, 8) === 'ftyp'
+  },
+  'video/x-m4v': {
+    extension: 'm4v',
+    mediaType: 'video',
+    matches: buffer => buffer.length >= 8 && buffer.toString('ascii', 4, 8) === 'ftyp'
+  },
+  'video/quicktime': {
+    extension: 'mov',
+    mediaType: 'video',
+    matches: buffer => buffer.length >= 8 && buffer.toString('ascii', 4, 8) === 'ftyp'
+  },
+  'video/webm': {
+    extension: 'webm',
+    mediaType: 'video',
+    matches: buffer => buffer.length >= 4 && buffer[0] === 0x1a && buffer[1] === 0x45 && buffer[2] === 0xdf && buffer[3] === 0xa3
+  }
+};
+
 const eventPhotoUpload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 5, fieldSize: 1024 },
@@ -29,11 +58,22 @@ const eventPhotoUpload = multer({
   }
 });
 
+const eventGalleryUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 35 * 1024 * 1024, files: 1, fields: 3, fieldSize: 1024 },
+  fileFilter: (req, file, callback) => {
+    if (!galleryMediaTypes[file.mimetype]) {
+      return callback(new Error('Choose a JPG, PNG, WEBP, GIF image or MP4, WEBM, MOV video.'));
+    }
+    callback(null, true);
+  }
+});
+
 router.use(verifyToken);
 
 function requireEventOrganizer(req, res, next) {
-  if (!['admin', 'instructor'].includes(req.user.role)) {
-    return res.status(403).json({ error: 'Only instructors and admins can publish events.' });
+  if (!ORGANIZER_ROLES.includes(req.user.role)) {
+    return res.status(403).json({ error: 'Only Admin, HOD, and Faculty can publish events or upload gallery media.' });
   }
   next();
 }
@@ -51,6 +91,19 @@ function parseEventPhoto(req, res, next) {
   });
 }
 
+function parseEventGalleryMedia(req, res, next) {
+  eventGalleryUpload.single('media')(req, res, error => {
+    if (!error) return next();
+    if (error instanceof multer.MulterError && error.code === 'LIMIT_FILE_SIZE') {
+      return res.status(413).json({ error: 'Gallery media must be 35 MB or smaller.' });
+    }
+    if (error instanceof multer.MulterError || error.message.startsWith('Choose a ')) {
+      return res.status(400).json({ error: error.message });
+    }
+    next(error);
+  });
+}
+
 router.get('/', asyncHandler(async (req, res) => {
   const data = await db.read();
   const events = data.events.slice().sort((a, b) => {
@@ -59,9 +112,11 @@ router.get('/', asyncHandler(async (req, res) => {
     return aDate - bDate;
   }).map(event => {
     const rsvps = Array.isArray(event.rsvps) ? event.rsvps : [];
+    const gallery = Array.isArray(event.gallery) ? event.gallery : [];
     const userRsvp = rsvps.find(entry => entry.userId === req.user.id);
     return {
       ...event,
+      gallery,
       rsvps: rsvps.map(({ userId, name, status, updatedAt }) => ({
         userId, name, status, updatedAt
       })),
@@ -87,8 +142,8 @@ router.get('/:id/registrations', asyncHandler(async (req, res) => {
   const data = await db.read();
   const event = data.events.find(entry => entry.id === req.params.id);
   if (!event) return res.status(404).json({ error: 'Event not found.' });
-  if (event.organizerId !== req.user.id && req.user.role !== 'admin') {
-    return res.status(403).json({ error: 'Only the event organizer can view registrations.' });
+  if (event.organizerId !== req.user.id && !['admin', 'hod'].includes(req.user.role)) {
+    return res.status(403).json({ error: 'Only the event organizer, HOD, or admin can view registrations.' });
   }
 
   const registrations = (Array.isArray(event.rsvps) ? event.rsvps : [])
@@ -154,6 +209,7 @@ router.post('/', requireEventOrganizer, parseEventPhoto, asyncHandler(async (req
       organizer: req.user.name,
       organizerId: req.user.id,
       rsvps: [],
+      gallery: [],
       createdAt: new Date().toISOString(),
       ...(photoUrl ? { photo: photoUrl } : {})
     };
@@ -170,6 +226,97 @@ router.post('/', requireEventOrganizer, parseEventPhoto, asyncHandler(async (req
   }
 
   res.status(201).json(event);
+}));
+
+router.post('/:id/media', requireEventOrganizer, parseEventGalleryMedia, asyncHandler(async (req, res, next) => {
+  if (!req.file) {
+    return res.status(400).json({ error: 'Choose an image or video file to upload.' });
+  }
+
+  const mediaSpec = galleryMediaTypes[req.file.mimetype];
+  if (!mediaSpec || !mediaSpec.matches(req.file.buffer)) {
+    return res.status(400).json({ error: 'The uploaded file is not a valid supported image or video.' });
+  }
+
+  if (mediaSpec.mediaType === 'image' && req.file.size > 10 * 1024 * 1024) {
+    return res.status(413).json({ error: 'Gallery images must be 10 MB or smaller.' });
+  }
+
+  const caption = typeof req.body?.caption === 'string' ? req.body.caption.trim().slice(0, 140) : '';
+  const filename = `${crypto.randomUUID()}.${mediaSpec.extension}`;
+
+  const dataCheck = await db.read();
+  if (!dataCheck.events.some(entry => entry.id === req.params.id)) {
+    return res.status(404).json({ error: 'Event not found.' });
+  }
+
+  try {
+    await db.saveEventMedia(filename, req.file.mimetype, req.file.buffer);
+  } catch (err) {
+    return next(err);
+  }
+
+  const item = {
+    id: crypto.randomUUID(),
+    url: `/uploads/event-media/${filename}`,
+    mediaType: mediaSpec.mediaType,
+    caption,
+    uploadedBy: req.user.name,
+    uploadedById: req.user.id,
+    uploadedByRole: req.user.role,
+    uploadedAt: new Date().toISOString()
+  };
+
+  try {
+    const saved = await db.update(data => {
+      const event = data.events.find(entry => entry.id === req.params.id);
+      if (!event) return false;
+      event.gallery = Array.isArray(event.gallery) ? event.gallery : [];
+      event.gallery.unshift(item);
+      return true;
+    });
+    if (!saved) {
+      await db.deleteEventMedia(filename);
+      return res.status(404).json({ error: 'Event not found.' });
+    }
+  } catch (err) {
+    try { await db.deleteEventMedia(filename); } catch {}
+    return next(err);
+  }
+
+  res.status(201).json({ message: 'Gallery media uploaded.', item });
+}));
+
+router.delete('/:id/media/:mediaId', requireEventOrganizer, asyncHandler(async (req, res) => {
+  const outcome = await db.update(data => {
+    const event = data.events.find(entry => entry.id === req.params.id);
+    if (!event) return { error: 'missing' };
+    const gallery = Array.isArray(event.gallery) ? event.gallery : [];
+    const idx = gallery.findIndex(m => m.id === req.params.mediaId);
+    if (idx === -1) return { error: 'missing_media' };
+    const item = gallery[idx];
+    if (item.uploadedById !== req.user.id && !['admin', 'hod'].includes(req.user.role)) {
+      return { error: 'forbidden' };
+    }
+    gallery.splice(idx, 1);
+    event.gallery = gallery;
+    return { item };
+  });
+
+  if (outcome.error === 'missing' || outcome.error === 'missing_media') {
+    return res.status(404).json({ error: 'Media item not found.' });
+  }
+  if (outcome.error === 'forbidden') {
+    return res.status(403).json({ error: 'You cannot delete this media item.' });
+  }
+
+  if (outcome.item.url && outcome.item.url.startsWith('/uploads/event-media/')) {
+    try {
+      await db.deleteEventMedia(path.basename(outcome.item.url));
+    } catch {}
+  }
+
+  res.json({ message: 'Gallery item removed.' });
 }));
 
 router.post('/:id/rsvp', asyncHandler(async (req, res) => {
@@ -232,7 +379,7 @@ router.delete('/:id', asyncHandler(async (req, res) => {
   const outcome = await db.update(data => {
     const event = data.events.find(entry => entry.id === req.params.id);
     if (!event) return { error: 'missing' };
-    if (event.organizerId !== req.user.id && req.user.role !== 'admin') {
+    if (event.organizerId !== req.user.id && !['admin', 'hod'].includes(req.user.role)) {
       return { error: 'forbidden' };
     }
     data.events = data.events.filter(entry => entry.id !== req.params.id);
@@ -243,7 +390,7 @@ router.delete('/:id', asyncHandler(async (req, res) => {
     return res.status(404).json({ error: 'Event not found.' });
   }
   if (outcome.error === 'forbidden') {
-    return res.status(403).json({ error: 'Only the event organizer can remove it.' });
+    return res.status(403).json({ error: 'Only the event organizer, HOD, or admin can remove it.' });
   }
 
   const { event } = outcome;
@@ -252,6 +399,11 @@ router.delete('/:id', asyncHandler(async (req, res) => {
       await db.deletePhoto(path.basename(event.photo));
     } catch (error) {
       console.error('Unable to remove deleted event photo:', error);
+    }
+  }
+  for (const item of (Array.isArray(event.gallery) ? event.gallery : [])) {
+    if (item.url && item.url.startsWith('/uploads/event-media/')) {
+      try { await db.deleteEventMedia(path.basename(item.url)); } catch {}
     }
   }
   res.json({ message: 'Event removed.' });

@@ -180,12 +180,13 @@ router.get('/', asyncHandler(async (req, res) => {
       }))
   ).sort((a, b) => String(b.submittedAt).localeCompare(String(a.submittedAt)));
 
+  const isStudentTier = ['student', 'coordinator'].includes(req.user.role);
   const attendanceSessions = data.attendanceSessions
-    .filter(session => req.user.role === 'student'
+    .filter(session => isStudentTier
       ? session.records.some(record => String(record.userId) === userId)
       : String(session.instructorId) === userId)
     .map(session => {
-      if (req.user.role !== 'student') {
+      if (!isStudentTier) {
         return {
           id: session.id,
           className: session.className,

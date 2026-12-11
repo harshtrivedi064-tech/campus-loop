@@ -9,15 +9,17 @@ router.use(verifyToken);
 
 router.use((req, res, next) => {
   if (req.user.role !== 'admin') {
-    return res.status(403).json({ error: 'Only campus administrators can manage student enrollment.' });
+    return res.status(403).json({ error: 'Only campus administrators can manage campus enrollment.' });
   }
   next();
 });
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ALLOWED_STATUSES = ['active', 'inactive', 'suspended'];
+const ERP_ROLES = ['student', 'coordinator', 'faculty', 'hod'];
+const MANAGED_ROLES = ['student', 'coordinator', 'faculty', 'hod', 'instructor'];
 
-function sanitizeStudentFields(body = {}) {
+function sanitizeErpFields(body = {}) {
   const name = typeof body.name === 'string' ? body.name.trim() : '';
   const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
   const studentId = typeof body.studentId === 'string' ? body.studentId.trim() : '';
@@ -27,27 +29,49 @@ function sanitizeStudentFields(body = {}) {
   const phone = typeof body.phone === 'string' ? body.phone.trim().slice(0, 24) : '';
   const statusRaw = typeof body.status === 'string' ? body.status.trim().toLowerCase() : 'active';
   const status = ALLOWED_STATUSES.includes(statusRaw) ? statusRaw : 'active';
-  const year = Number(body.year);
+  const roleRaw = typeof body.role === 'string' ? body.role.trim().toLowerCase() : 'student';
+  const role = ERP_ROLES.includes(roleRaw) ? roleRaw : 'student';
+  const isStaff = role === 'faculty' || role === 'hod';
+  const rawYear = body.year === '' || body.year == null ? null : Number(body.year);
+  const year = isStaff ? (Number.isInteger(rawYear) ? rawYear : null) : rawYear;
 
-  return { name, email, studentId, department, program, section, phone, status, year };
+  return {
+    name,
+    email,
+    studentId,
+    department,
+    program: program || (isStaff ? (role === 'hod' ? 'Head of Department' : 'Faculty') : ''),
+    section,
+    phone,
+    status,
+    role,
+    year
+  };
 }
 
 function validateCoreFields(fields) {
+  const isStaff = fields.role === 'faculty' || fields.role === 'hod';
+  const validYear = isStaff
+    ? (fields.year === null || (Number.isInteger(fields.year) && fields.year >= 1 && fields.year <= 8))
+    : (Number.isInteger(fields.year) && fields.year >= 1 && fields.year <= 8);
+
   return Boolean(
     fields.name && fields.name.length <= 100 &&
     fields.email && fields.email.length <= 254 && EMAIL_RE.test(fields.email) &&
     fields.studentId && fields.studentId.length <= 32 &&
     fields.department && fields.department.length <= 100 &&
     fields.program && fields.program.length <= 100 &&
-    Number.isInteger(fields.year) && fields.year >= 1 && fields.year <= 8
+    ERP_ROLES.includes(fields.role) &&
+    validYear
   );
 }
 
-function serializeStudent(user) {
+function serializeMember(user) {
   return {
     id: user.id,
     name: user.name,
     email: user.email,
+    role: user.role || 'student',
     studentId: user.studentId || '',
     department: user.department || '',
     program: user.program || user.branch || '',
@@ -63,14 +87,21 @@ function serializeStudent(user) {
 router.get('/students', asyncHandler(async (req, res) => {
   const data = await db.read();
   const students = data.users
-    .filter(user => (user.role || 'student') === 'student')
-    .map(serializeStudent)
+    .filter(user => MANAGED_ROLES.includes(user.role || 'student'))
+    .map(serializeMember)
     .sort((a, b) => a.name.localeCompare(b.name));
 
   const departments = [...new Set(students.map(s => s.department).filter(Boolean))].sort();
   const oneWeekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
   const recentCount = students.filter(s => s.createdAt && new Date(s.createdAt).getTime() >= oneWeekAgo).length;
   const activeCount = students.filter(s => s.status === 'active').length;
+
+  const roleCounts = {
+    student: students.filter(s => s.role === 'student').length,
+    coordinator: students.filter(s => s.role === 'coordinator').length,
+    faculty: students.filter(s => s.role === 'faculty' || s.role === 'instructor').length,
+    hod: students.filter(s => s.role === 'hod').length
+  };
 
   res.json({
     students,
@@ -79,7 +110,8 @@ router.get('/students', asyncHandler(async (req, res) => {
       active: activeCount,
       departmentsCount: departments.length,
       departments,
-      recentAdmissions: recentCount
+      recentAdmissions: recentCount,
+      roleCounts
     }
   });
 }));
@@ -87,11 +119,11 @@ router.get('/students', asyncHandler(async (req, res) => {
 router.get('/students/:id', asyncHandler(async (req, res) => {
   const data = await db.read();
   const targetId = String(req.params.id);
-  const student = data.users.find(
-    user => String(user.id) === targetId && (user.role || 'student') === 'student'
+  const member = data.users.find(
+    user => String(user.id) === targetId && MANAGED_ROLES.includes(user.role || 'student')
   );
-  if (!student) {
-    return res.status(404).json({ error: 'Student record not found.' });
+  if (!member) {
+    return res.status(404).json({ error: 'ERP user record not found.' });
   }
 
   const attendanceRecords = data.attendanceSessions.flatMap(session => {
@@ -111,7 +143,7 @@ router.get('/students/:id', asyncHandler(async (req, res) => {
   const postsCount = data.posts.filter(post => String(post.userId) === targetId).length;
 
   res.json({
-    student: serializeStudent(student),
+    student: serializeMember(member),
     activity: {
       attendanceRate,
       attendanceSessionsCount: marked.length,
@@ -124,17 +156,17 @@ router.get('/students/:id', asyncHandler(async (req, res) => {
 
 router.post('/students', asyncHandler(async (req, res) => {
   const body = req.body || {};
-  const fields = sanitizeStudentFields(body);
+  const fields = sanitizeErpFields(body);
   const password = typeof body.password === 'string' ? body.password : '';
 
   if (!validateCoreFields(fields) || password.length < 8 || password.length > 128) {
     return res.status(400).json({
-      error: 'Enter a valid name, email, student ID, department, program, year (1–8), and password (8–128 characters).'
+      error: 'Enter a valid name, email, role, ID, department, program, year (1–8 for students/coordinators), and password (8–128 characters).'
     });
   }
 
   const passwordHash = await bcrypt.hash(password, 10);
-  let createdStudent = null;
+  let createdMember = null;
   const created = await db.update(data => {
     if (data.users.some(user =>
       String(user.email || '').toLowerCase() === fields.email ||
@@ -150,7 +182,7 @@ router.post('/students', asyncHandler(async (req, res) => {
       name: fields.name,
       email: fields.email,
       password: passwordHash,
-      role: 'student',
+      role: fields.role,
       studentId: fields.studentId,
       department: fields.department,
       program: fields.program,
@@ -158,36 +190,44 @@ router.post('/students', asyncHandler(async (req, res) => {
       section: fields.section,
       phone: fields.phone,
       status: fields.status,
-      year: fields.year,
+      year: fields.year || '',
       enrolledBy: req.user.id,
       createdAt: new Date().toISOString()
     };
     data.users.push(record);
-    createdStudent = serializeStudent(record);
+    createdMember = serializeMember(record);
     return true;
   });
 
   if (!created) {
-    return res.status(409).json({ error: 'That email or student ID is already registered.' });
+    return res.status(409).json({ error: 'That email or ID is already registered.' });
   }
 
+  const roleTitle = fields.role === 'hod'
+    ? 'HOD'
+    : fields.role === 'faculty'
+      ? 'Faculty'
+      : fields.role === 'coordinator'
+        ? 'Student Coordinator'
+        : 'Student';
+
   res.status(201).json({
-    message: 'Student registered successfully.',
-    student: createdStudent
+    message: `${roleTitle} registered successfully.`,
+    student: createdMember
   });
 }));
 
 router.post('/students/bulk', asyncHandler(async (req, res) => {
   const rows = Array.isArray(req.body?.students) ? req.body.students : [];
   if (!rows.length || rows.length > 100) {
-    return res.status(400).json({ error: 'Provide between 1 and 100 student rows for bulk enrollment.' });
+    return res.status(400).json({ error: 'Provide between 1 and 100 rows for bulk enrollment.' });
   }
 
   const prepared = [];
   const errors = [];
   for (let i = 0; i < rows.length; i++) {
     const raw = rows[i] || {};
-    const fields = sanitizeStudentFields(raw);
+    const fields = sanitizeErpFields(raw);
     const password = typeof raw.password === 'string' ? raw.password : '';
     if (!validateCoreFields(fields) || password.length < 8 || password.length > 128) {
       errors.push({ row: i + 1, studentId: fields.studentId || '', email: fields.email || '', error: 'Invalid or missing required fields / password (<8 chars).' });
@@ -207,7 +247,7 @@ router.post('/students/bulk', asyncHandler(async (req, res) => {
         (typeof user.studentId === 'string' && user.studentId.trim().toLowerCase() === fields.studentId.toLowerCase())
       );
       if (duplicate) {
-        errors.push({ row, studentId: fields.studentId, email: fields.email, error: 'Duplicate email or student ID.' });
+        errors.push({ row, studentId: fields.studentId, email: fields.email, error: 'Duplicate email or ID.' });
         continue;
       }
       while (data.users.some(user => user.id === nextId)) nextId++;
@@ -216,7 +256,7 @@ router.post('/students/bulk', asyncHandler(async (req, res) => {
         name: fields.name,
         email: fields.email,
         password: passwordHash,
-        role: 'student',
+        role: fields.role,
         studentId: fields.studentId,
         department: fields.department,
         program: fields.program,
@@ -224,7 +264,7 @@ router.post('/students/bulk', asyncHandler(async (req, res) => {
         section: fields.section,
         phone: fields.phone,
         status: fields.status,
-        year: fields.year,
+        year: fields.year || '',
         enrolledBy: req.user.id,
         createdAt: new Date().toISOString()
       });
@@ -233,7 +273,7 @@ router.post('/students/bulk', asyncHandler(async (req, res) => {
   });
 
   res.status(createdCount > 0 ? 201 : 400).json({
-    message: `Enrolled ${createdCount} student${createdCount === 1 ? '' : 's'}${errors.length ? ` (${errors.length} skipped)` : ''}.`,
+    message: `Enrolled ${createdCount} member${createdCount === 1 ? '' : 's'}${errors.length ? ` (${errors.length} skipped)` : ''}.`,
     createdCount,
     skippedCount: errors.length,
     errors
@@ -242,18 +282,18 @@ router.post('/students/bulk', asyncHandler(async (req, res) => {
 
 router.patch('/students/:id', asyncHandler(async (req, res) => {
   const targetId = String(req.params.id);
-  const fields = sanitizeStudentFields(req.body || {});
+  const fields = sanitizeErpFields(req.body || {});
   if (!validateCoreFields(fields)) {
     return res.status(400).json({
-      error: 'Enter a valid name, email, student ID, department, program, and year (1–8).'
+      error: 'Enter a valid name, email, role, ID, department, program, and year.'
     });
   }
 
   const outcome = await db.update(data => {
     const user = data.users.find(
-      entry => String(entry.id) === targetId && (entry.role || 'student') === 'student'
+      entry => String(entry.id) === targetId && MANAGED_ROLES.includes(entry.role || 'student')
     );
-    if (!user) return { status: 404, error: 'Student record not found.' };
+    if (!user) return { status: 404, error: 'ERP user record not found.' };
 
     const duplicate = data.users.some(entry =>
       String(entry.id) !== targetId && (
@@ -262,11 +302,12 @@ router.patch('/students/:id', asyncHandler(async (req, res) => {
       )
     );
     if (duplicate) {
-      return { status: 409, error: 'Another account already uses that email or student ID.' };
+      return { status: 409, error: 'Another account already uses that email or ID.' };
     }
 
     user.name = fields.name;
     user.email = fields.email;
+    user.role = fields.role;
     user.studentId = fields.studentId;
     user.department = fields.department;
     user.program = fields.program;
@@ -274,17 +315,17 @@ router.patch('/students/:id', asyncHandler(async (req, res) => {
     user.section = fields.section;
     user.phone = fields.phone;
     user.status = fields.status;
-    user.year = fields.year;
+    user.year = fields.year || '';
     user.updatedAt = new Date().toISOString();
 
-    return { status: 200, student: serializeStudent(user) };
+    return { status: 200, student: serializeMember(user) };
   });
 
   if (outcome.status !== 200) {
     return res.status(outcome.status).json({ error: outcome.error });
   }
 
-  res.json({ message: 'Student record updated.', student: outcome.student });
+  res.json({ message: 'ERP record updated.', student: outcome.student });
 }));
 
 router.patch('/students/:id/password', asyncHandler(async (req, res) => {
@@ -297,7 +338,7 @@ router.patch('/students/:id/password', asyncHandler(async (req, res) => {
   const passwordHash = await bcrypt.hash(password, 10);
   const updated = await db.update(data => {
     const user = data.users.find(
-      entry => String(entry.id) === targetId && (entry.role || 'student') === 'student'
+      entry => String(entry.id) === targetId && MANAGED_ROLES.includes(entry.role || 'student')
     );
     if (!user) return false;
     user.password = passwordHash;
@@ -306,17 +347,17 @@ router.patch('/students/:id/password', asyncHandler(async (req, res) => {
   });
 
   if (!updated) {
-    return res.status(404).json({ error: 'Student record not found.' });
+    return res.status(404).json({ error: 'ERP user record not found.' });
   }
 
-  res.json({ message: 'Student password updated.' });
+  res.json({ message: 'Password updated.' });
 }));
 
 router.delete('/students/:id', asyncHandler(async (req, res) => {
   const targetId = String(req.params.id);
   const removed = await db.update(data => {
     const index = data.users.findIndex(
-      entry => String(entry.id) === targetId && (entry.role || 'student') === 'student'
+      entry => String(entry.id) === targetId && MANAGED_ROLES.includes(entry.role || 'student')
     );
     if (index === -1) return false;
     data.users.splice(index, 1);
@@ -324,10 +365,10 @@ router.delete('/students/:id', asyncHandler(async (req, res) => {
   });
 
   if (!removed) {
-    return res.status(404).json({ error: 'Student record not found.' });
+    return res.status(404).json({ error: 'ERP user record not found.' });
   }
 
-  res.json({ message: 'Student removed from register.' });
+  res.json({ message: 'User removed from ERP register.' });
 }));
 
 module.exports = router;

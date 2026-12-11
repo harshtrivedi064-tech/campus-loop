@@ -29,9 +29,9 @@
     <div class="admin-content erp-container">
       <section class="erp-hero tk-hud" data-reveal>
         <div class="erp-hero-copy">
-          <p class="eyebrow"><span class="eyebrow-dot"></span> ERP // STUDENT ADMISSION &amp; DIRECTORY</p>
-          <h1>Student Registration <span>ERP</span></h1>
-          <p>Enroll students, manage academic rosters, issue credentials, and jump directly to campus operations.</p>
+          <p class="eyebrow"><span class="eyebrow-dot"></span> ERP // CAMPUS USER REGISTRATION &amp; DIRECTORY</p>
+          <h1>Campus Registration <span>ERP</span></h1>
+          <p>Enroll Students, Student Coordinators, Faculty, and HODs, manage academic rosters, issue credentials, and jump to campus operations.</p>
         </div>
         <div class="erp-connected-links" aria-label="Connected admin tools">
           <a class="erp-quick-pill" href="events.html">✳ Manage Events</a>
@@ -105,31 +105,40 @@
         <div id="singleEnrollPane">
           <div class="admin-panel-heading">
             <div>
-              <p class="eyebrow">ADMISSION DESK // NEW STUDENT</p>
-              <h2 id="enrollTitle">Register a student account</h2>
+              <p class="eyebrow">ADMISSION &amp; ONBOARDING DESK</p>
+              <h2 id="enrollTitle">Register a campus member</h2>
             </div>
           </div>
 
           <form id="enrollForm" class="enroll-form">
-            <div class="erp-form-section-title">01 // Student Identity</div>
+            <div class="erp-form-section-title">01 // Role &amp; Identity</div>
+            <label>
+              Account role *
+              <select id="enrollRole" name="role" required>
+                <option value="student">Student</option>
+                <option value="coordinator">Student Coordinator</option>
+                <option value="faculty">Faculty</option>
+                <option value="hod">HOD (Head of Department)</option>
+              </select>
+            </label>
             <label>
               Full name *
               <input name="name" type="text" maxlength="100" autocomplete="name" placeholder="e.g. Aarav Sharma" required>
             </label>
             <label>
-              Student ID / Roll No *
-              <input name="studentId" type="text" maxlength="32" autocomplete="off" placeholder="e.g. CL-2026-042" required>
+              <span id="enrollIdLabel">Student ID / Roll No *</span>
+              <input id="enrollIdInput" name="studentId" type="text" maxlength="32" autocomplete="off" placeholder="e.g. CL-2026-042" required>
             </label>
             <label>
               Campus Email *
               <input name="email" type="email" maxlength="254" autocomplete="email" placeholder="aarav@campus.edu" required>
             </label>
-            <label>
+            <label class="enroll-password">
               Phone number (optional)
               <input name="phone" type="tel" maxlength="24" autocomplete="tel" placeholder="+91 98765 43210">
             </label>
 
-            <div class="erp-form-section-title">02 // Academic Placement</div>
+            <div class="erp-form-section-title">02 // Academic / Department Placement</div>
             <label>
               Department *
               <input name="department" list="deptSuggestions" type="text" maxlength="100" placeholder="e.g. Computer Science" required>
@@ -144,8 +153,8 @@
               </datalist>
             </label>
             <label>
-              Program / Course *
-              <input name="program" list="programSuggestions" type="text" maxlength="100" placeholder="e.g. B.Tech CSE" required>
+              <span id="enrollProgramLabel">Program / Course *</span>
+              <input id="enrollProgramInput" name="program" list="programSuggestions" type="text" maxlength="100" placeholder="e.g. B.Tech CSE" required>
               <datalist id="programSuggestions">
                 <option value="B.Tech CSE"></option>
                 <option value="B.Tech IT"></option>
@@ -154,11 +163,13 @@
                 <option value="MCA"></option>
                 <option value="BBA"></option>
                 <option value="M.Tech"></option>
+                <option value="Assistant Professor"></option>
+                <option value="Professor &amp; HOD"></option>
               </datalist>
             </label>
-            <label>
+            <label id="enrollYearLabel">
               Academic year *
-              <select name="year" required>
+              <select id="enrollYearSelect" name="year" required>
                 <option value="">Select year</option>
                 <option value="1">Year 1</option>
                 <option value="2">Year 2</option>
@@ -171,7 +182,7 @@
               </select>
             </label>
             <label>
-              Section / Batch (optional)
+              Section / Cabin / Batch (optional)
               <input name="section" type="text" maxlength="24" placeholder="e.g. Section A · 2026-30">
             </label>
 
@@ -202,14 +213,15 @@
           </div>
           <p class="erp-muted">
             Upload a <code>.csv</code> file or paste rows with columns:
-            <code>name,studentId,email,department,program,year,section,phone,password</code>
+            <code>name,studentId,email,role,department,program,year,section,phone,password</code>
+            (valid roles: <code>student</code>, <code>coordinator</code>, <code>faculty</code>, <code>hod</code>)
           </p>
           <div class="erp-bulk-controls">
             <label class="erp-file-label">
               <span>Choose CSV file</span>
               <input id="bulkCsvFile" type="file" accept=".csv,text/csv">
             </label>
-            <textarea id="bulkCsvText" rows="6" placeholder="Aarav Sharma,CL202601,aarav@campus.edu,Computer Science,B.Tech CSE,1,A,+919876543210,Pass@1234"></textarea>
+            <textarea id="bulkCsvText" rows="6" placeholder="Aarav Sharma,CL202601,aarav@campus.edu,student,Computer Science,B.Tech CSE,1,A,+919876543210,Pass@1234"></textarea>
             <div class="erp-bulk-actions">
               <button id="bulkEnrollSubmit" class="admin-primary-button" type="button">Process Bulk Admission <span>→</span></button>
             </div>
@@ -222,13 +234,20 @@
         <div class="admin-panel-heading">
           <div>
             <p class="eyebrow">CAMPUS DIRECTORY // LIVE REGISTER</p>
-            <h2 id="rosterTitle">Registered students <span id="studentCount" class="student-count">0</span></h2>
+            <h2 id="rosterTitle">Registered campus users <span id="studentCount" class="student-count">0</span></h2>
           </div>
           <button id="refreshStudents" class="admin-secondary-button" type="button">↻ Refresh</button>
         </div>
 
         <div class="erp-filter-bar">
-          <input id="rosterSearch" type="search" placeholder="Search name, student ID, or email..." aria-label="Search students">
+          <input id="rosterSearch" type="search" placeholder="Search name, ID, or email..." aria-label="Search campus users">
+          <select id="rosterRoleFilter" aria-label="Filter by role">
+            <option value="">All roles</option>
+            <option value="student">Students</option>
+            <option value="coordinator">Student Coordinators</option>
+            <option value="faculty">Faculty</option>
+            <option value="hod">HODs</option>
+          </select>
           <select id="rosterDeptFilter" aria-label="Filter by department">
             <option value="">All departments</option>
           </select>
@@ -255,17 +274,17 @@
           <table class="student-table">
             <thead>
               <tr>
-                <th scope="col">Student</th>
-                <th scope="col">Student ID</th>
+                <th scope="col">Member</th>
+                <th scope="col">Role</th>
+                <th scope="col">ID</th>
                 <th scope="col">Department / Program</th>
                 <th scope="col">Year</th>
                 <th scope="col">Status</th>
-                <th scope="col">Registered</th>
                 <th scope="col">Actions</th>
               </tr>
             </thead>
             <tbody id="studentRows">
-              <tr><td class="roster-empty" colspan="7">Loading student register…</td></tr>
+              <tr><td class="roster-empty" colspan="7">Loading campus register…</td></tr>
             </tbody>
           </table>
         </div>
@@ -304,22 +323,31 @@
     </div>
     <form id="editStudentForm" class="enroll-form">
       <input type="hidden" name="id">
+      <label>Role *
+        <select name="role" required>
+          <option value="student">Student</option>
+          <option value="coordinator">Student Coordinator</option>
+          <option value="faculty">Faculty</option>
+          <option value="hod">HOD</option>
+        </select>
+      </label>
       <label>Full name *<input name="name" type="text" maxlength="100" required></label>
-      <label>Student ID *<input name="studentId" type="text" maxlength="32" required></label>
+      <label>ID / Roll No *<input name="studentId" type="text" maxlength="32" required></label>
       <label>Email *<input name="email" type="email" maxlength="254" required></label>
       <label>Phone<input name="phone" type="tel" maxlength="24"></label>
       <label>Department *<input name="department" type="text" maxlength="100" required></label>
-      <label>Program *<input name="program" type="text" maxlength="100" required></label>
-      <label>Year *
-        <select name="year" required>
+      <label>Program / Designation *<input name="program" type="text" maxlength="100" required></label>
+      <label>Year (optional for Staff)
+        <select name="year">
+          <option value="">—</option>
           <option value="1">Year 1</option><option value="2">Year 2</option>
           <option value="3">Year 3</option><option value="4">Year 4</option>
           <option value="5">Year 5</option><option value="6">Year 6</option>
           <option value="7">Year 7</option><option value="8">Year 8</option>
         </select>
       </label>
-      <label>Section<input name="section" type="text" maxlength="24"></label>
-      <label class="enroll-password">Account Status
+      <label>Section / Cabin<input name="section" type="text" maxlength="24"></label>
+      <label>Account Status
         <select name="status">
           <option value="active">Active</option>
           <option value="inactive">Inactive</option>

@@ -391,8 +391,8 @@ async function initializeDashboard() {
 
   try {
     const profile = await dashboardRequest('/profile');
-    if (profile.user.role !== 'student') {
-      window.location.replace('feed.html');
+    if (!['student', 'coordinator'].includes(profile.user.role)) {
+      window.location.replace(profile.user.role === 'admin' ? 'admin.html' : 'events.html');
       return;
     }
     renderProfile(profile);
