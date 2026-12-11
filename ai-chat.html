@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#05070c">
+  <title>AI Copilot | Campus Loop</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/app-navigation.css">
+  <link rel="stylesheet" href="css/techkriti-theme.css">
+  <style>
+    .ai-chat-page [hidden] {
+      display: none !important;
+    }
+
+    .ai-shell {
+      max-width: 1220px;
+      margin: 22px auto 38px;
+      padding: 0 clamp(14px, 3vw, 28px);
+      display: grid;
+      grid-template-columns: 290px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .ai-rail {
+      display: grid;
+      gap: 14px;
+      position: sticky;
+      top: 84px;
+    }
+
+    .ai-rail-card {
+      padding: 18px;
+      border-radius: var(--tk-radius);
+      border: 1px solid var(--tk-border);
+      background: linear-gradient(155deg, rgba(16, 24, 39, 0.92), rgba(9, 13, 22, 0.95));
+    }
+
+    .ai-rail-card h1 {
+      margin: 8px 0 6px;
+      font-size: 24px;
+      line-height: 1.15;
+    }
+
+    .ai-rail-card h1 span {
+      color: var(--tk-cyan);
+    }
+
+    .ai-rail-card p {
+      margin: 0;
+      color: var(--tk-muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .ai-suggestions {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .ai-suggestions button {
+      width: 100%;
+      min-height: 40px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--tk-border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--tk-text-soft);
+      font-family: var(--tk-font-body);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease, transform 0.15s ease;
+    }
+
+    .ai-suggestions button:hover:not(:disabled) {
+      border-color: var(--tk-cyan);
+      color: var(--tk-cyan);
+      background: rgba(0, 229, 255, 0.08);
+      transform: translateX(2px);
+    }
+
+    .ai-suggestions button::after {
+      content: "↗";
+      font-family: var(--tk-font-mono);
+      opacity: 0.65;
+    }
+
+    .ai-connected-links {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .ai-connected-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--tk-border);
+      background: rgba(5, 7, 12, 0.6);
+      color: var(--tk-text-soft);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .ai-connected-link:hover {
+      border-color: var(--tk-cyan);
+      color: var(--tk-cyan);
+    }
+
+    /* Main Chat Workspace */
+    .ai-chat-card {
+      display: flex;
+      flex-direction: column;
+      min-height: min(78vh, 760px);
+      overflow: hidden;
+    }
+
+    .ai-chat-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--tk-border);
+      background: rgba(5, 7, 12, 0.55);
+    }
+
+    .ai-presence-wrap {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .ai-presence-light {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--tk-emerald);
+      box-shadow: 0 0 12px var(--tk-emerald);
+      flex-shrink: 0;
+    }
+
+    .ai-chat-heading strong {
+      display: block;
+      font-family: var(--tk-font-display);
+      font-size: 16px;
+    }
+
+    .ai-chat-heading small {
+      display: block;
+      margin-top: 2px;
+      font-family: var(--tk-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--tk-muted);
+    }
+
+    .ai-clear-button {
+      min-height: 36px;
+      padding: 7px 13px;
+      border-radius: 7px;
+      border: 1px solid var(--tk-border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--tk-text-soft);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .ai-clear-button:hover:not(:disabled) {
+      border-color: var(--tk-cyan);
+      color: var(--tk-cyan);
+    }
+
+    .ai-messages {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 340px;
+      max-height: 54vh;
+      overflow-y: auto;
+      padding: 20px;
+      scroll-behavior: smooth;
+    }
+
+    .ai-message {
+      width: fit-content;
+      max-width: min(88%, 700px);
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--tk-border);
+      color: var(--tk-text);
+      line-height: 1.68;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+      animation: ai-msg-in 0.24s var(--tk-ease) both;
+    }
+
+    @keyframes ai-msg-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .ai-message.assistant {
+      align-self: flex-start;
+      background: rgba(15, 23, 39, 0.92);
+      border-left: 3px solid var(--tk-cyan);
+    }
+
+    .ai-message.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.14), rgba(0, 136, 255, 0.12));
+      border-color: rgba(0, 229, 255, 0.36);
+      white-space: pre-wrap;
+    }
+
+    .ai-message-content > :first-child { margin-top: 0; }
+    .ai-message-content > :last-child { margin-bottom: 0; }
+    .ai-message-content h2, .ai-message-content h3, .ai-message-content h4 {
+      margin: 14px 0 8px;
+      color: var(--tk-text);
+    }
+    .ai-message-content p, .ai-message-content ul, .ai-message-content ol {
+      margin: 0 0 10px;
+    }
+    .ai-message-content ul, .ai-message-content ol {
+      padding-left: 22px;
+    }
+    .ai-message-content a {
+      color: var(--tk-cyan);
+    }
+    .ai-message-content blockquote {
+      margin: 10px 0;
+      padding: 8px 12px;
+      border-left: 3px solid var(--tk-amber);
+      background: rgba(255, 138, 31, 0.08);
+      color: var(--tk-text-soft);
+    }
+    .ai-message-content :not(pre) > code {
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--tk-border);
+      background: #05070c;
+      color: var(--tk-cyan);
+      font-family: var(--tk-font-mono);
+      font-size: 0.9em;
+    }
+
+    .ai-code-block {
+      position: relative;
+      margin: 12px 0;
+      border-radius: 8px;
+      border: 1px solid var(--tk-border);
+      background: #05070c;
+      overflow: hidden;
+    }
+
+    .ai-code-block pre {
+      margin: 0;
+      padding: 14px;
+      overflow-x: auto;
+      font-family: var(--tk-font-mono);
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #dbe8ff;
+    }
+
+    .ai-table-wrap {
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+
+    .ai-table-wrap table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .ai-table-wrap th,
+    .ai-table-wrap td {
+      padding: 8px 10px;
+      border: 1px solid var(--tk-border);
+      text-align: left;
+    }
+
+    .ai-attachment-badge {
+      display: inline-block;
+      margin-bottom: 6px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(0, 229, 255, 0.14);
+      color: var(--tk-cyan);
+      font-family: var(--tk-font-mono);
+      font-size: 11px;
+    }
+
+    .ai-message-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(148, 175, 219, 0.12);
+    }
+
+    .ai-message-action,
+    .ai-retry-button {
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--tk-border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--tk-muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .ai-message-action:hover,
+    .ai-retry-button:hover {
+      border-color: var(--tk-cyan);
+      color: var(--tk-cyan);
+    }
+
+    /* Composer */
+    .ai-composer {
+      padding: 14px 18px 16px;
+      border-top: 1px solid var(--tk-border);
+      background: rgba(5, 7, 12, 0.72);
+      display: grid;
+      gap: 10px;
+    }
+
+    .ai-composer-box {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--tk-border);
+      background: #060a13;
+    }
+
+    .ai-composer-box:focus-within {
+      border-color: var(--tk-cyan);
+      box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.12);
+    }
+
+    #chatInput {
+      flex: 1 1 auto;
+      min-height: 44px;
+      max-height: 150px;
+      padding: 8px 6px;
+      border: 0 !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      resize: none;
+      line-height: 1.5;
+    }
+
+    .ai-send-button {
+      min-height: 42px;
+      padding: 0 16px;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 229, 255, 0.65);
+      background: linear-gradient(120deg, #00e5ff, #0099ff);
+      color: #030811;
+      font-family: var(--tk-font-display);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .ai-send-button:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    .ai-composer-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ai-attachment-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ai-file-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+    }
+
+    .ai-attach-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 34px;
+      padding: 5px 11px;
+      border-radius: 6px;
+      border: 1px solid var(--tk-border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--tk-text-soft);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .ai-attach-button:hover {
+      border-color: var(--tk-cyan);
+      color: var(--tk-cyan);
+    }
+
+    .ai-attachment-hint,
+    #chatCounter {
+      color: var(--tk-muted);
+      font-family: var(--tk-font-mono);
+      font-size: 11px;
+    }
+
+    .ai-attachment-preview {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 229, 255, 0.3);
+      background: rgba(0, 229, 255, 0.07);
+      font-size: 12px;
+    }
+
+    .ai-remove-attachment {
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--tk-border);
+      background: transparent;
+      color: var(--tk-rose);
+      cursor: pointer;
+      font-size: 11px;
+    }
+
+    .ai-status {
+      margin: 0;
+      font-size: 12px;
+      color: var(--tk-cyan);
+    }
+
+    .ai-disclaimer {
+      max-width: 1220px;
+      margin: 0 auto 28px;
+      padding: 0 clamp(14px, 3vw, 28px);
+      color: var(--tk-muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 920px) {
+      .ai-shell {
+        grid-template-columns: 1fr;
+        margin-top: 14px;
+      }
+
+      .ai-rail {
+        position: static;
+      }
+
+      .ai-suggestions {
+        display: flex;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        scrollbar-width: none;
+      }
+
+      .ai-suggestions button {
+        flex: 0 0 auto;
+        width: auto;
+      }
+
+      .ai-rail-tools {
+        display: none;
+      }
+
+      .ai-chat-card {
+        min-height: 64vh;
+      }
+
+      .ai-messages {
+        padding: 14px;
+        max-height: 52vh;
+      }
+
+      .ai-message {
+        max-width: 94%;
+      }
+    }
+  </style>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+</head>
+
+<body class="ai-chat-page">
+  <nav class="navbar">
+    <a href="index.html" class="ai-brand">Campus Loop</a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="ai-chat.html" class="active" aria-current="page">AI Chat</a>
+      <a href="#" id="aiLogout">Logout</a>
+    </div>
+  </nav>
+
+  <main class="ai-shell">
+    <aside class="ai-rail">
+      <section class="ai-rail-card tk-hud" data-reveal>
+        <span class="ai-eyebrow">COPILOT // GEMINI ENGINE</span>
+        <h1>Campus <span>AI Copilot</span></h1>
+        <p>Instant study breakdowns, code debugging, revision notes, and attachment Q&amp;A.</p>
+
+        <div class="ai-suggestions" aria-label="Suggested prompts">
+          <button type="button" data-prompt="Explain a difficult topic in simple steps.">Explain a topic</button>
+          <button type="button" data-prompt="Summarize my study material into key ideas and revision notes.">Revision notes</button>
+          <button type="button" data-prompt="Help me debug this code. I will share the code and describe the error.">Debug code</button>
+          <button type="button" data-prompt="Help me make a focused study plan for this week.">Weekly study plan</button>
+          <button type="button" data-prompt="Quiz me with five questions about a topic I choose.">Quick 5Q drill</button>
+        </div>
+      </section>
+
+      <section class="ai-rail-card ai-rail-tools" data-reveal data-reveal-delay="80">
+        <span class="ai-eyebrow">CONNECTED TOOLS</span>
+        <div class="ai-connected-links">
+          <a class="ai-connected-link" href="mcq.html"><span>Q &nbsp;MCQ Exam Engine</span><span>↗</span></a>
+          <a class="ai-connected-link" href="resume.html"><span>▤ &nbsp;Resume Studio</span><span>↗</span></a>
+          <a class="ai-connected-link" href="feed.html"><span>◉ &nbsp;Campus Feed</span><span>↗</span></a>
+        </div>
+      </section>
+    </aside>
+
+    <section class="ai-chat-card tk-hud" aria-label="AI chat" data-reveal>
+      <div class="ai-chat-heading">
+        <div class="ai-presence-wrap">
+          <span class="ai-presence-light" aria-hidden="true"></span>
+          <div>
+            <strong>Campus Loop Copilot</strong>
+            <small>GEMINI READY · CODE &amp; PDF SUPPORT</small>
+          </div>
+        </div>
+        <button id="clearChat" type="button" class="ai-clear-button">+ New chat</button>
+      </div>
+
+      <div id="chatMessages" class="ai-messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
+
+      <form id="chatForm" class="ai-composer">
+        <div id="chatAttachmentPreview" class="ai-attachment-preview" hidden>
+          <span id="chatAttachmentName" class="ai-attachment-name"></span>
+          <button id="removeChatAttachment" class="ai-remove-attachment" type="button">Remove</button>
+        </div>
+
+        <div class="ai-composer-box">
+          <textarea id="chatInput" maxlength="4000" rows="2" placeholder="Ask a question, paste code, or attach notes/PDF..."></textarea>
+          <button id="sendChat" type="submit" class="ai-send-button">Send ↗</button>
+        </div>
+
+        <div class="ai-composer-meta">
+          <div class="ai-attachment-row">
+            <input id="chatAttachment" class="ai-file-input" type="file"
+              accept="image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf">
+            <label class="ai-attach-button" for="chatAttachment">📎 Attach photo / PDF</label>
+            <span class="ai-attachment-hint">Max 10 MB</span>
+          </div>
+          <small id="chatCounter">0 / 4000 · Enter to send</small>
+        </div>
+        <p id="chatStatus" class="ai-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <p class="ai-disclaimer">
+    AI responses are generated by Google Gemini and may contain mistakes. Avoid sharing passwords or private credentials.
+  </p>
+
+  <script src="js/motion.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/ai-chat.js"></script>
+</body>
+
+</html>

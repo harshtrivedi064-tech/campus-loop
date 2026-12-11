@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="clCyan" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00f0ff"/>
+      <stop offset="55%" stop-color="#00b4ff"/>
+      <stop offset="100%" stop-color="#0066ff"/>
+    </linearGradient>
+    <linearGradient id="clAmber" x1="36" y1="12" x2="54" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffb347"/>
+      <stop offset="100%" stop-color="#ff6a00"/>
+    </linearGradient>
+    <filter id="clGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="2.2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Chamfered obsidian tech frame -->
+  <path d="M14 4H50L60 14V50L50 60H14L4 50V14L14 4Z" fill="#070b14" stroke="url(#clCyan)" stroke-opacity="0.45" stroke-width="1.6"/>
+
+  <!-- Subtle inner orbital track -->
+  <circle cx="32" cy="32" r="20" stroke="#00e5ff" stroke-opacity="0.16" stroke-width="1" stroke-dasharray="3 4"/>
+
+  <!-- Interlocking Campus Loop C-Arc -->
+  <path d="M44.5 21.5A16.5 16.5 0 1 0 44.5 42.5" stroke="url(#clCyan)" stroke-width="4.4" stroke-linecap="round" filter="url(#clGlow)"/>
+
+  <!-- Inner orbital loop ribbon -->
+  <path d="M23.5 25.5C27.5 20.5 36.5 21 40 27C43 32.2 38.5 40.5 31 40.5C25.5 40.5 22 36.5 22 32" stroke="#e6f7ff" stroke-opacity="0.88" stroke-width="2.4" stroke-linecap="round"/>
+
+  <!-- Center telemetry core -->
+  <circle cx="31.5" cy="32" r="3.4" fill="#00e5ff"/>
+
+  <!-- Orbital Amber Spark Node -->
+  <circle cx="46.5" cy="20" r="4.2" fill="url(#clAmber)" filter="url(#clGlow)"/>
+  <circle cx="46.5" cy="20" r="7" stroke="#ff8a1f" stroke-opacity="0.38" stroke-width="1.2"/>
+</svg>

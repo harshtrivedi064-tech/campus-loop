@@ -1,0 +1,172 @@
+.navbar,
+.feed-page .navbar,
+.attendance-page .navbar,
+.events-page .navbar,
+.internships-page .navbar,
+.profile-page .navbar,
+.ai-chat-page .navbar,
+.mcq-nav,
+.resume-page .app-navbar {
+    position: sticky;
+    z-index: 20;
+    top: 0;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 18px;
+    min-height: 66px;
+    padding: 10px clamp(16px, 4vw, 48px);
+    border-bottom: 1px solid rgba(185, 193, 230, .13);
+    background: rgba(10, 14, 31, .9);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .12);
+    color: #f3f4ff;
+    backdrop-filter: blur(18px);
+}
+
+.navbar .logo,
+.navbar .feed-brand,
+.navbar .attendance-brand,
+.navbar .profile-brand,
+.navbar .ai-brand,
+.mcq-brand,
+.resume-brand {
+    flex: 0 0 auto;
+    color: #f3f4ff;
+    font-size: 17px;
+    font-weight: 750;
+    letter-spacing: -.35px;
+    text-decoration: none;
+}
+
+.navbar .logo {
+    margin: 0;
+}
+
+.navbar .feed-brand span,
+.navbar .attendance-brand span,
+.navbar .profile-brand span,
+.navbar .ai-brand span,
+.mcq-brand span {
+    color: #b9a7ff;
+}
+
+.navbar .nav-links,
+.mcq-links {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+    min-width: 0;
+    overflow-x: auto;
+    padding: 4px 2px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+.navbar .nav-links::-webkit-scrollbar,
+.mcq-links::-webkit-scrollbar {
+    display: none;
+}
+
+.navbar .nav-links a,
+.mcq-links a {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    min-height: 36px;
+    padding: 7px 10px;
+    margin: 0;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    color: #aeb8d0;
+    font-size: 12px;
+    font-weight: 550;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color .18s ease, border-color .18s ease, background .18s ease;
+}
+
+.navbar .nav-links a:hover,
+.mcq-links a:hover {
+    border-color: rgba(185, 167, 255, .16);
+    color: #e7e0ff;
+    background: rgba(255, 255, 255, .045);
+}
+
+.navbar .nav-links a[aria-current="page"],
+.navbar .nav-links a.active,
+.navbar .nav-links a.attendance-active,
+.mcq-links a[aria-current="page"],
+.mcq-links a.active {
+    border-color: rgba(166, 139, 250, .2);
+    color: #ded4ff;
+    background: linear-gradient(100deg, rgba(124, 92, 238, .2), rgba(96, 95, 190, .07));
+}
+
+.navbar .nav-links a:focus-visible,
+.mcq-links a:focus-visible,
+.navbar > a:focus-visible {
+    outline: 2px solid #b9a7ff;
+    outline-offset: 2px;
+}
+
+.resume-page {
+    min-width: 320px;
+}
+
+.resume-page .app-navbar {
+    margin: 0;
+}
+
+.resume-page .resume-brand {
+    color: #f3f4ff;
+}
+
+@media (max-width: 760px) {
+    .navbar,
+    .feed-page .navbar,
+    .attendance-page .navbar,
+    .events-page .navbar,
+    .internships-page .navbar,
+    .profile-page .navbar,
+    .ai-chat-page .navbar,
+    .mcq-nav,
+    .resume-page .app-navbar {
+        gap: 10px;
+        min-height: 58px;
+        padding: 8px 12px;
+    }
+
+    .navbar .logo,
+    .navbar .feed-brand,
+    .navbar .attendance-brand,
+    .navbar .profile-brand,
+    .navbar .ai-brand,
+    .mcq-brand,
+    .resume-brand {
+        font-size: 15px;
+    }
+
+    .navbar .nav-links,
+    .mcq-links {
+        justify-content: flex-start;
+        gap: 2px;
+    }
+
+    .navbar .nav-links a,
+    .mcq-links a {
+        min-height: 34px;
+        padding: 7px 9px;
+        font-size: 11px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .navbar *,
+    .mcq-nav * {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+    }
+}

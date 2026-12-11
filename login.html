@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#05070c">
+  <title>Sign In | Campus Loop</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/techkriti-theme.css">
+  <style>
+    .auth-main {
+      width: min(1140px, 94%);
+      margin: 28px auto 48px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 28px;
+      align-items: center;
+    }
+
+    .auth-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      background: rgba(0, 229, 255, 0.08);
+      color: var(--tk-cyan);
+      font-family: var(--tk-font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+    }
+
+    .auth-welcome h1 {
+      margin: 18px 0 12px;
+      font-size: clamp(32px, 5vw, 52px);
+      line-height: 1.06;
+    }
+
+    .auth-welcome-text {
+      color: var(--tk-muted);
+      font-size: 15px;
+      line-height: 1.7;
+      max-width: 480px;
+    }
+
+    .auth-role-matrix {
+      margin-top: 24px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .auth-role-item {
+      display: grid;
+      grid-template-columns: 38px 1fr;
+      gap: 12px;
+      align-items: center;
+      padding: 13px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--tk-border);
+      background: rgba(13, 20, 34, 0.78);
+    }
+
+    .auth-role-glyph {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 7px;
+      background: rgba(0, 229, 255, 0.12);
+      color: var(--tk-cyan);
+      font-family: var(--tk-font-mono);
+      font-weight: 700;
+    }
+
+    .auth-role-item.admin-role .auth-role-glyph {
+      background: rgba(255, 138, 31, 0.14);
+      color: var(--tk-amber);
+    }
+
+    .auth-role-item strong {
+      display: block;
+      font-size: 14px;
+    }
+
+    .auth-role-item p {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--tk-muted);
+      line-height: 1.45;
+    }
+
+    .auth-box {
+      padding: 28px;
+    }
+
+    .auth-card-content h2 {
+      margin: 6px 0 6px;
+      font-size: 24px;
+    }
+
+    .auth-subtitle {
+      margin: 0 0 18px;
+      color: var(--tk-muted);
+      font-size: 13px;
+    }
+
+    .auth-label {
+      display: block;
+      margin: 12px 0 6px;
+      color: var(--tk-text-soft);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .auth-box input {
+      width: 100%;
+      padding: 11px 13px;
+      margin-bottom: 4px;
+    }
+
+    .auth-submit {
+      width: 100%;
+      margin-top: 14px;
+    }
+
+    .google-login-button {
+      width: 100%;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border-radius: 7px;
+      border: 1px solid var(--tk-border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--tk-text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .google-login-button:hover {
+      border-color: var(--tk-cyan);
+    }
+
+    .google-login-button svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .auth-divider {
+      margin: 16px 0;
+      text-align: center;
+      color: var(--tk-muted);
+      font-size: 12px;
+    }
+
+    .auth-google-note {
+      margin: 10px 0 0;
+      color: var(--tk-muted);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .auth-switch {
+      margin: 16px 0 0;
+      font-size: 13px;
+      color: var(--tk-text-soft);
+    }
+
+    .auth-switch a {
+      color: var(--tk-cyan);
+      font-weight: 600;
+    }
+
+    .auth-message {
+      margin: 14px 0 0;
+      font-size: 13px;
+      min-height: 18px;
+    }
+
+    @media (max-width: 860px) {
+      .auth-main {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      .auth-box {
+        padding: 20px 16px;
+      }
+    }
+  </style>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+</head>
+
+<body class="auth-page">
+  <nav class="navbar auth-navbar">
+    <a href="index.html" class="auth-brand">Campus Loop</a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="login.html" class="auth-nav-active">Login</a>
+    </div>
+  </nav>
+
+  <main class="auth-main">
+    <section class="auth-welcome" data-reveal>
+      <div class="auth-pill">
+        <span class="auth-status-dot"></span>
+        CAMPUS LOOP // ACCESS PORTAL
+      </div>
+
+      <h1>One portal.<br>Every campus<br><span class="auth-gradient-text">workflow.</span></h1>
+
+      <p class="auth-welcome-text">
+        Sign in with your student, instructor, or campus administrator credentials to enter your connected workspace.
+      </p>
+
+      <div class="auth-role-matrix">
+        <div class="auth-role-item">
+          <span class="auth-role-glyph">◈</span>
+          <div>
+            <strong>Students</strong>
+            <p>Accounts are issued via the Campus Admin ERP. Use your enrolled email &amp; password to open your dashboard.</p>
+          </div>
+        </div>
+        <div class="auth-role-item">
+          <span class="auth-role-glyph">✓</span>
+          <div>
+            <strong>Instructors</strong>
+            <p>Create an instructor account below to manage attendance sessions, events, internships, and quizzes.</p>
+          </div>
+        </div>
+        <div class="auth-role-item admin-role">
+          <span class="auth-role-glyph">⛨</span>
+          <div>
+            <strong>Campus Administrators</strong>
+            <p>Sign in to launch the Student Registration ERP, bulk enroll batches, and moderate campus modules.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="auth-box tk-hud" data-reveal data-reveal-delay="80">
+      <div class="auth-card-content">
+        <div id="loginSection">
+          <p class="auth-eyebrow">SYSTEM AUTH // SIGN IN</p>
+          <h2>Access your account</h2>
+          <p class="auth-subtitle">Students, instructors, and admins sign in here.</p>
+
+          <label class="auth-label" for="loginEmail">Email address</label>
+          <input type="email" id="loginEmail" placeholder="you@campus.edu" autocomplete="email" required>
+
+          <label class="auth-label" for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" required>
+
+          <button type="button" class="auth-submit" onclick="login()">
+            Enter Campus Loop <span>→</span>
+          </button>
+
+          <div class="auth-divider"><span>or continue with</span></div>
+          <button type="button" class="google-login-button" onclick="startGoogleLogin()">
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+              <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.72 7.18l7.62 5.91c4.45-4.11 7.14-10.16 7.14-17.56z"/>
+              <path fill="#FBBC05" d="M10.53 28.59a14.4 14.4 0 0 1 0-9.18l-7.98-6.19a23.9 23.9 0 0 0 0 21.56l7.98-6.19z"/>
+              <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.89l-7.62-5.91c-2.12 1.42-4.84 2.27-8.28 2.27-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+            </svg>
+            Continue with Google
+          </button>
+          <p class="auth-google-note">Available for enrolled students &amp; registered campus accounts.</p>
+
+          <p class="switch auth-switch">
+            Instructor joining Campus Loop?
+            <a href="#signup" onclick="showSignup(); return false;">Create instructor account</a>
+          </p>
+        </div>
+
+        <div id="signupSection" style="display: none;">
+          <p class="auth-eyebrow">INSTRUCTOR ONBOARDING</p>
+          <h2>Create instructor account</h2>
+          <p class="auth-subtitle">Student accounts are registered by your campus admin via the ERP console.</p>
+
+          <label class="auth-label" for="signupName">Full name</label>
+          <input type="text" id="signupName" placeholder="Enter your full name" autocomplete="name" required>
+
+          <label class="auth-label" for="signupEmail">Email address</label>
+          <input type="email" id="signupEmail" placeholder="you@campus.edu" autocomplete="email" required>
+
+          <label class="auth-label" for="signupPassword">Password</label>
+          <input type="password" id="signupPassword" placeholder="Minimum 6 characters" autocomplete="new-password" required>
+
+          <button type="button" class="auth-submit" onclick="signup()">
+            Create Instructor Account <span>→</span>
+          </button>
+
+          <p class="switch auth-switch">
+            Already registered?
+            <a href="#login" onclick="showLogin(); return false;">Sign in instead</a>
+          </p>
+        </div>
+
+        <p id="message" class="auth-message" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="auth-footer">
+    <span>Campus Loop OS</span>
+    <span>Connected Campus Platform</span>
+  </footer>
+
+  <script src="js/motion.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+
+</html>

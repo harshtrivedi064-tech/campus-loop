@@ -1,0 +1,653 @@
+.admin-shell {
+  min-height: 100vh;
+}
+
+.admin-content.erp-container {
+  width: min(1240px, 100%);
+  margin: 0 auto;
+  padding: 26px 24px 36px;
+}
+
+.erp-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 26px;
+  border: 1px solid var(--tk-border);
+  border-radius: var(--tk-radius);
+  background: linear-gradient(135deg, rgba(16, 24, 39, 0.92), rgba(8, 12, 22, 0.96));
+  margin-bottom: 18px;
+}
+
+.erp-hero h1 {
+  margin: 8px 0 8px;
+  font-size: clamp(26px, 4vw, 38px);
+}
+
+.erp-hero h1 span {
+  color: var(--tk-amber);
+}
+
+.erp-hero p {
+  margin: 0;
+  color: var(--tk-muted);
+  max-width: 620px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.erp-connected-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.erp-quick-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 7px 12px;
+  border-radius: 7px;
+  border: 1px solid var(--tk-border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--tk-text-soft);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  transition: border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.erp-quick-pill:hover {
+  border-color: var(--tk-cyan);
+  color: var(--tk-cyan);
+  transform: translateY(-1px);
+}
+
+/* KPI Grid */
+.erp-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.erp-kpi-card {
+  padding: 18px;
+  border: 1px solid var(--tk-border);
+  border-radius: var(--tk-radius);
+  background: rgba(13, 20, 34, 0.88);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.erp-kpi-label {
+  font-family: var(--tk-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--tk-muted);
+}
+
+.erp-kpi-value {
+  font-family: var(--tk-font-display);
+  font-size: 30px;
+  line-height: 1.1;
+  color: var(--tk-cyan);
+}
+
+.erp-kpi-sub {
+  color: var(--tk-muted);
+  font-size: 12px;
+}
+
+.erp-kpi-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0;
+}
+
+.erp-mini-btn {
+  min-height: 36px;
+  padding: 6px 11px;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  background: rgba(0, 229, 255, 0.1);
+  color: var(--tk-cyan);
+  font-family: var(--tk-font-body);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.erp-mini-btn:hover {
+  background: rgba(0, 229, 255, 0.18);
+}
+
+.erp-mini-btn.erp-mini-amber {
+  border-color: rgba(255, 138, 31, 0.45);
+  background: rgba(255, 138, 31, 0.12);
+  color: var(--tk-amber);
+}
+
+/* Status & Credential Slip */
+.admin-status {
+  margin: 14px 0;
+  padding: 12px 15px;
+  border: 1px solid rgba(16, 228, 156, 0.35);
+  border-radius: 8px;
+  color: #a9f5db;
+  background: rgba(16, 228, 156, 0.1);
+  font-size: 13px;
+}
+
+.admin-status.error {
+  border-color: rgba(255, 77, 109, 0.45);
+  color: #ffc2cd;
+  background: rgba(255, 77, 109, 0.12);
+}
+
+.erp-credential-slip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 14px 0;
+  padding: 16px 18px;
+  border: 1px solid rgba(0, 229, 255, 0.45);
+  border-radius: 10px;
+  background: rgba(0, 229, 255, 0.07);
+}
+
+.erp-credential-slip p {
+  margin: 6px 0 0;
+  font-family: var(--tk-font-mono);
+  font-size: 12px;
+  color: var(--tk-text);
+  overflow-wrap: anywhere;
+}
+
+.erp-slip-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.erp-access-gate {
+  display: grid;
+  gap: 12px;
+}
+
+.erp-gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+/* Panels & Tabs */
+.admin-panel {
+  margin-top: 18px;
+  padding: 24px;
+}
+
+.admin-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.admin-panel-heading h2 {
+  margin: 4px 0 0;
+  font-size: 19px;
+}
+
+.erp-tabs {
+  display: inline-flex;
+  gap: 8px;
+  padding: 4px;
+  border-radius: 8px;
+  background: rgba(5, 7, 12, 0.72);
+  border: 1px solid var(--tk-border);
+  margin-bottom: 20px;
+}
+
+.erp-tab {
+  min-height: 38px;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--tk-muted);
+  font-family: var(--tk-font-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.erp-tab.active {
+  background: rgba(0, 229, 255, 0.15);
+  color: var(--tk-cyan);
+}
+
+.enroll-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+}
+
+.erp-form-section-title {
+  grid-column: 1 / -1;
+  margin-top: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--tk-border);
+  font-family: var(--tk-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--tk-amber);
+}
+
+.enroll-form label {
+  display: grid;
+  gap: 7px;
+  color: var(--tk-text-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.enroll-form input,
+.enroll-form select {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+
+.enroll-password,
+.enroll-actions {
+  grid-column: 1 / -1;
+}
+
+.enroll-password small,
+.erp-muted {
+  color: var(--tk-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.erp-password-row {
+  display: flex;
+  gap: 8px;
+}
+
+.erp-password-row input {
+  flex: 1 1 auto;
+}
+
+.admin-secondary-button {
+  min-height: 44px;
+  padding: 9px 14px;
+  border: 1px solid var(--tk-border);
+  border-radius: 7px;
+  color: var(--tk-text-soft);
+  background: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.admin-secondary-button:hover {
+  border-color: var(--tk-cyan);
+  color: var(--tk-cyan);
+}
+
+.admin-primary-button {
+  min-height: 46px;
+  padding: 11px 20px;
+}
+
+/* Bulk CSV */
+.erp-bulk-controls {
+  display: grid;
+  gap: 12px;
+}
+
+.erp-file-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  padding: 10px 14px;
+  border-radius: 7px;
+  border: 1px dashed rgba(0, 229, 255, 0.4);
+  background: rgba(0, 229, 255, 0.06);
+  color: var(--tk-cyan);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.erp-file-label input {
+  display: none;
+}
+
+#bulkCsvText {
+  width: 100%;
+  padding: 12px;
+  font-family: var(--tk-font-mono) !important;
+  font-size: 12px !important;
+  line-height: 1.6;
+}
+
+.erp-bulk-results {
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--tk-border);
+  background: rgba(5, 7, 12, 0.65);
+  font-size: 12px;
+  color: var(--tk-text-soft);
+}
+
+/* Directory Filters & Table */
+.erp-filter-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.student-count {
+  display: inline-grid;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 8px;
+  place-items: center;
+  margin-left: 6px;
+  border-radius: 6px;
+  color: var(--tk-cyan);
+  background: rgba(0, 229, 255, 0.12);
+  font-family: var(--tk-font-mono);
+  font-size: 12px;
+}
+
+.roster-scroll {
+  overflow-x: auto;
+}
+
+.student-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.student-table th {
+  padding: 10px 12px;
+  color: var(--tk-muted);
+  font-family: var(--tk-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--tk-border);
+}
+
+.student-table td {
+  padding: 13px 12px;
+  border-bottom: 1px solid rgba(148, 175, 219, 0.08);
+  color: var(--tk-text-soft);
+  font-size: 13px;
+  vertical-align: middle;
+}
+
+.student-identity strong {
+  display: block;
+  color: var(--tk-text);
+  font-size: 13px;
+}
+
+.student-identity span {
+  display: block;
+  margin-top: 2px;
+  color: var(--tk-muted);
+  font-size: 11px;
+}
+
+.erp-status-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-family: var(--tk-font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.erp-status-badge.active {
+  background: rgba(16, 228, 156, 0.14);
+  color: var(--tk-emerald);
+}
+
+.erp-status-badge.inactive {
+  background: rgba(130, 147, 174, 0.16);
+  color: var(--tk-muted);
+}
+
+.erp-status-badge.suspended {
+  background: rgba(255, 77, 109, 0.16);
+  color: var(--tk-rose);
+}
+
+.erp-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.erp-row-btn {
+  min-height: 32px;
+  padding: 4px 9px;
+  border-radius: 5px;
+  border: 1px solid var(--tk-border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--tk-text-soft);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.erp-row-btn:hover {
+  border-color: var(--tk-cyan);
+  color: var(--tk-cyan);
+}
+
+.erp-row-btn.danger:hover {
+  border-color: var(--tk-rose);
+  color: #ffb8c4;
+}
+
+.roster-empty {
+  padding: 28px 12px !important;
+  color: var(--tk-muted) !important;
+  text-align: center;
+}
+
+/* Mobile ERP Student Cards (hidden on desktop) */
+.erp-mobile-cards {
+  display: none;
+}
+
+/* Dialogs */
+.erp-dialog {
+  width: min(560px, calc(100vw - 24px));
+  padding: 22px;
+  border: 1px solid var(--tk-border-strong);
+  border-radius: 12px;
+  background: #0b111e;
+  color: var(--tk-text);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
+}
+
+.erp-dialog::backdrop {
+  background: rgba(3, 5, 10, 0.78);
+  backdrop-filter: blur(6px);
+}
+
+.erp-dialog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.erp-dialog-head h2 {
+  margin: 4px 0 0;
+  font-size: 18px;
+}
+
+.erp-dialog-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 7px;
+  border: 1px solid var(--tk-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--tk-text);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.erp-inspect-body {
+  display: grid;
+  gap: 14px;
+}
+
+.erp-inspect-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.erp-inspect-item {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--tk-border);
+  background: rgba(5, 7, 12, 0.65);
+}
+
+.erp-inspect-item span {
+  display: block;
+  font-family: var(--tk-font-mono);
+  font-size: 10px;
+  color: var(--tk-muted);
+  margin-bottom: 4px;
+}
+
+.erp-inspect-item strong {
+  font-size: 13px;
+  color: var(--tk-text);
+  overflow-wrap: anywhere;
+}
+
+.admin-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 14px 2px 0;
+  font-size: 12px;
+}
+
+.admin-footer a {
+  color: var(--tk-cyan);
+  text-decoration: none;
+}
+
+@media (max-width: 960px) {
+  .erp-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .erp-filter-bar {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .admin-content.erp-container {
+    padding: 16px 14px 24px;
+  }
+
+  .erp-kpi-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .enroll-form {
+    grid-template-columns: 1fr;
+  }
+
+  .erp-filter-bar {
+    grid-template-columns: 1fr;
+  }
+
+  .roster-scroll {
+    display: none;
+  }
+
+  .erp-mobile-cards {
+    display: grid;
+    gap: 12px;
+  }
+
+  .erp-student-card {
+    padding: 15px;
+    border-radius: 10px;
+    border: 1px solid var(--tk-border);
+    background: rgba(7, 11, 20, 0.86);
+    display: grid;
+    gap: 10px;
+  }
+
+  .erp-student-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .erp-student-card-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--tk-text-soft);
+  }
+
+  .erp-student-card-meta small {
+    display: block;
+    font-family: var(--tk-font-mono);
+    font-size: 10px;
+    color: var(--tk-muted);
+  }
+
+  .erp-row-actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .erp-row-btn {
+    min-height: 40px;
+  }
+
+  .erp-inspect-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-footer {
+    flex-direction: column;
+  }
+}

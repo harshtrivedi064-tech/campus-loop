@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#05070c">
+  <meta name="description" content="Campus Loop Student ERP — Admin student registration, directory, and campus operations.">
+  <title>Student ERP Console | Campus Loop</title>
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/techkriti-theme.css">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+</head>
+
+<body class="dashboard-page admin-page">
+  <main class="admin-shell">
+    <header class="admin-header">
+      <a class="dashboard-brand" href="index.html" aria-label="Campus Loop home">
+        <span class="brand-mark">CL</span>
+        <span>Campus <strong>Loop</strong></span>
+      </a>
+      <div class="admin-header-actions">
+        <span id="adminName" class="admin-name">Administrator</span>
+        <button id="adminLogout" class="admin-logout" type="button">Log out</button>
+      </div>
+    </header>
+
+    <div class="admin-content erp-container">
+      <section class="erp-hero tk-hud" data-reveal>
+        <div class="erp-hero-copy">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> ERP // STUDENT ADMISSION &amp; DIRECTORY</p>
+          <h1>Student Registration <span>ERP</span></h1>
+          <p>Enroll students, manage academic rosters, issue credentials, and jump directly to campus operations.</p>
+        </div>
+        <div class="erp-connected-links" aria-label="Connected admin tools">
+          <a class="erp-quick-pill" href="events.html">✳ Manage Events</a>
+          <a class="erp-quick-pill" href="internships.html">↗ Post Internships</a>
+          <a class="erp-quick-pill" href="feed.html">◉ Moderate Feed</a>
+          <a class="erp-quick-pill" href="profile.html">◎ Admin Profile</a>
+        </div>
+      </section>
+
+      <p id="adminStatus" class="admin-status" role="status" aria-live="polite" hidden></p>
+
+      <section id="erpAccessGate" class="admin-panel erp-access-gate" hidden>
+        <p class="eyebrow">ERP SECURITY GATE // ADMINISTRATOR REQUIRED</p>
+        <h2 id="erpGateTitle">Sign in as Campus Administrator</h2>
+        <p id="erpGateMessage" class="erp-muted"></p>
+        <div class="erp-gate-actions">
+          <a id="erpGateLoginBtn" class="admin-primary-button" style="text-decoration:none;display:inline-flex;align-items:center;" href="login.html?next=admin.html">Sign in as Admin →</a>
+          <button id="erpGateSwitchBtn" class="admin-secondary-button" type="button" hidden>Switch Account</button>
+          <a class="admin-secondary-button" style="text-decoration:none;display:inline-flex;align-items:center;" href="index.html">Back to Home</a>
+        </div>
+      </section>
+
+      <div id="erpWorkspace">
+      <section class="erp-kpi-grid" aria-label="Enrollment telemetry" data-reveal>
+        <article class="erp-kpi-card">
+          <span class="erp-kpi-label">TOTAL ENROLLED</span>
+          <strong id="kpiTotalStudents" class="erp-kpi-value">0</strong>
+          <small id="kpiActiveStudents" class="erp-kpi-sub">0 active accounts</small>
+        </article>
+        <article class="erp-kpi-card">
+          <span class="erp-kpi-label">DEPARTMENTS</span>
+          <strong id="kpiDepartments" class="erp-kpi-value">0</strong>
+          <small class="erp-kpi-sub">Academic streams</small>
+        </article>
+        <article class="erp-kpi-card">
+          <span class="erp-kpi-label">LAST 7 DAYS</span>
+          <strong id="kpiRecentAdmissions" class="erp-kpi-value">0</strong>
+          <small class="erp-kpi-sub">New admissions</small>
+        </article>
+        <article class="erp-kpi-card erp-kpi-actions">
+          <span class="erp-kpi-label">DATA OPERATIONS</span>
+          <div class="erp-kpi-btn-row">
+            <button id="exportStudentsCsv" class="erp-mini-btn" type="button">↓ Export CSV</button>
+            <button id="switchBulkTab" class="erp-mini-btn erp-mini-amber" type="button">+ Bulk CSV</button>
+          </div>
+          <small class="erp-kpi-sub">Batch import &amp; register backup</small>
+        </article>
+      </section>
+
+      <div id="credentialSlip" class="erp-credential-slip" hidden>
+        <div>
+          <span class="eyebrow">ADMISSION CONFIRMED // CREDENTIALS READY</span>
+          <p id="credentialSlipText"></p>
+        </div>
+        <div class="erp-slip-actions">
+          <button id="copyCredentialsBtn" class="erp-mini-btn" type="button">Copy login slip</button>
+          <button id="dismissSlipBtn" class="erp-mini-btn" type="button">Dismiss</button>
+        </div>
+      </div>
+
+      <section class="admin-panel erp-panel" aria-labelledby="enrollTitle" data-reveal>
+        <div class="erp-tabs" role="tablist" aria-label="Admission mode">
+          <button id="tabSingleEnroll" class="erp-tab active" type="button" role="tab" aria-selected="true">
+            + Single Admission
+          </button>
+          <button id="tabBulkEnroll" class="erp-tab" type="button" role="tab" aria-selected="false">
+            ⇪ Bulk CSV Import
+          </button>
+        </div>
+
+        <div id="singleEnrollPane">
+          <div class="admin-panel-heading">
+            <div>
+              <p class="eyebrow">ADMISSION DESK // NEW STUDENT</p>
+              <h2 id="enrollTitle">Register a student account</h2>
+            </div>
+          </div>
+
+          <form id="enrollForm" class="enroll-form">
+            <div class="erp-form-section-title">01 // Student Identity</div>
+            <label>
+              Full name *
+              <input name="name" type="text" maxlength="100" autocomplete="name" placeholder="e.g. Aarav Sharma" required>
+            </label>
+            <label>
+              Student ID / Roll No *
+              <input name="studentId" type="text" maxlength="32" autocomplete="off" placeholder="e.g. CL-2026-042" required>
+            </label>
+            <label>
+              Campus Email *
+              <input name="email" type="email" maxlength="254" autocomplete="email" placeholder="aarav@campus.edu" required>
+            </label>
+            <label>
+              Phone number (optional)
+              <input name="phone" type="tel" maxlength="24" autocomplete="tel" placeholder="+91 98765 43210">
+            </label>
+
+            <div class="erp-form-section-title">02 // Academic Placement</div>
+            <label>
+              Department *
+              <input name="department" list="deptSuggestions" type="text" maxlength="100" placeholder="e.g. Computer Science" required>
+              <datalist id="deptSuggestions">
+                <option value="Computer Science & Engineering"></option>
+                <option value="Information Technology"></option>
+                <option value="Electronics & Communication"></option>
+                <option value="Mechanical Engineering"></option>
+                <option value="Civil Engineering"></option>
+                <option value="Artificial Intelligence & Data Science"></option>
+                <option value="Business Administration"></option>
+              </datalist>
+            </label>
+            <label>
+              Program / Course *
+              <input name="program" list="programSuggestions" type="text" maxlength="100" placeholder="e.g. B.Tech CSE" required>
+              <datalist id="programSuggestions">
+                <option value="B.Tech CSE"></option>
+                <option value="B.Tech IT"></option>
+                <option value="B.Tech ECE"></option>
+                <option value="BCA"></option>
+                <option value="MCA"></option>
+                <option value="BBA"></option>
+                <option value="M.Tech"></option>
+              </datalist>
+            </label>
+            <label>
+              Academic year *
+              <select name="year" required>
+                <option value="">Select year</option>
+                <option value="1">Year 1</option>
+                <option value="2">Year 2</option>
+                <option value="3">Year 3</option>
+                <option value="4">Year 4</option>
+                <option value="5">Year 5</option>
+                <option value="6">Year 6</option>
+                <option value="7">Year 7</option>
+                <option value="8">Year 8</option>
+              </select>
+            </label>
+            <label>
+              Section / Batch (optional)
+              <input name="section" type="text" maxlength="24" placeholder="e.g. Section A · 2026-30">
+            </label>
+
+            <div class="erp-form-section-title">03 // Access Credentials</div>
+            <label class="enroll-password">
+              Initial password *
+              <div class="erp-password-row">
+                <input id="enrollPasswordInput" name="password" type="text" minlength="8" maxlength="128"
+                  autocomplete="new-password" placeholder="Min 8 characters" required>
+                <button id="generatePasswordBtn" class="admin-secondary-button" type="button">Generate</button>
+              </div>
+              <small>Student signs in with email + this password (or linked Google account).</small>
+            </label>
+
+            <div class="enroll-actions">
+              <button id="enrollSubmit" class="admin-primary-button" type="submit">Enroll Student in ERP <span>→</span></button>
+            </div>
+          </form>
+        </div>
+
+        <div id="bulkEnrollPane" hidden>
+          <div class="admin-panel-heading">
+            <div>
+              <p class="eyebrow">BATCH ENGINE // CSV ADMISSION</p>
+              <h2>Bulk register students</h2>
+            </div>
+            <button id="downloadCsvTemplate" class="admin-secondary-button" type="button">↓ Sample CSV</button>
+          </div>
+          <p class="erp-muted">
+            Upload a <code>.csv</code> file or paste rows with columns:
+            <code>name,studentId,email,department,program,year,section,phone,password</code>
+          </p>
+          <div class="erp-bulk-controls">
+            <label class="erp-file-label">
+              <span>Choose CSV file</span>
+              <input id="bulkCsvFile" type="file" accept=".csv,text/csv">
+            </label>
+            <textarea id="bulkCsvText" rows="6" placeholder="Aarav Sharma,CL202601,aarav@campus.edu,Computer Science,B.Tech CSE,1,A,+919876543210,Pass@1234"></textarea>
+            <div class="erp-bulk-actions">
+              <button id="bulkEnrollSubmit" class="admin-primary-button" type="button">Process Bulk Admission <span>→</span></button>
+            </div>
+            <div id="bulkResults" class="erp-bulk-results" hidden></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="admin-panel roster-panel" aria-labelledby="rosterTitle" data-reveal>
+        <div class="admin-panel-heading">
+          <div>
+            <p class="eyebrow">CAMPUS DIRECTORY // LIVE REGISTER</p>
+            <h2 id="rosterTitle">Registered students <span id="studentCount" class="student-count">0</span></h2>
+          </div>
+          <button id="refreshStudents" class="admin-secondary-button" type="button">↻ Refresh</button>
+        </div>
+
+        <div class="erp-filter-bar">
+          <input id="rosterSearch" type="search" placeholder="Search name, student ID, or email..." aria-label="Search students">
+          <select id="rosterDeptFilter" aria-label="Filter by department">
+            <option value="">All departments</option>
+          </select>
+          <select id="rosterYearFilter" aria-label="Filter by academic year">
+            <option value="">All years</option>
+            <option value="1">Year 1</option>
+            <option value="2">Year 2</option>
+            <option value="3">Year 3</option>
+            <option value="4">Year 4</option>
+            <option value="5">Year 5</option>
+            <option value="6">Year 6</option>
+            <option value="7">Year 7</option>
+            <option value="8">Year 8</option>
+          </select>
+          <select id="rosterStatusFilter" aria-label="Filter by status">
+            <option value="">All statuses</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+            <option value="suspended">Suspended</option>
+          </select>
+        </div>
+
+        <div class="roster-scroll">
+          <table class="student-table">
+            <thead>
+              <tr>
+                <th scope="col">Student</th>
+                <th scope="col">Student ID</th>
+                <th scope="col">Department / Program</th>
+                <th scope="col">Year</th>
+                <th scope="col">Status</th>
+                <th scope="col">Registered</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="studentRows">
+              <tr><td class="roster-empty" colspan="7">Loading student register…</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="studentCardsMobile" class="erp-mobile-cards" aria-live="polite"></div>
+      </section>
+      </div>
+
+      <footer class="admin-footer">
+        <a href="index.html">Campus Loop OS</a>
+        <span>ERP Student Registry · Administrator Access Only</span>
+      </footer>
+    </div>
+  </main>
+
+  <!-- Inspect Student Modal -->
+  <dialog id="inspectStudentDialog" class="erp-dialog" aria-labelledby="inspectDialogTitle">
+    <div class="erp-dialog-head">
+      <div>
+        <span class="eyebrow">STUDENT 360° RECORD</span>
+        <h2 id="inspectDialogTitle">Student Details</h2>
+      </div>
+      <button type="button" class="erp-dialog-close" data-close-erp="inspectStudentDialog" aria-label="Close">×</button>
+    </div>
+    <div id="inspectDialogBody" class="erp-inspect-body"></div>
+  </dialog>
+
+  <!-- Edit Student Modal -->
+  <dialog id="editStudentDialog" class="erp-dialog" aria-labelledby="editDialogTitle">
+    <div class="erp-dialog-head">
+      <div>
+        <span class="eyebrow">UPDATE ERP RECORD</span>
+        <h2 id="editDialogTitle">Edit Student</h2>
+      </div>
+      <button type="button" class="erp-dialog-close" data-close-erp="editStudentDialog" aria-label="Close">×</button>
+    </div>
+    <form id="editStudentForm" class="enroll-form">
+      <input type="hidden" name="id">
+      <label>Full name *<input name="name" type="text" maxlength="100" required></label>
+      <label>Student ID *<input name="studentId" type="text" maxlength="32" required></label>
+      <label>Email *<input name="email" type="email" maxlength="254" required></label>
+      <label>Phone<input name="phone" type="tel" maxlength="24"></label>
+      <label>Department *<input name="department" type="text" maxlength="100" required></label>
+      <label>Program *<input name="program" type="text" maxlength="100" required></label>
+      <label>Year *
+        <select name="year" required>
+          <option value="1">Year 1</option><option value="2">Year 2</option>
+          <option value="3">Year 3</option><option value="4">Year 4</option>
+          <option value="5">Year 5</option><option value="6">Year 6</option>
+          <option value="7">Year 7</option><option value="8">Year 8</option>
+        </select>
+      </label>
+      <label>Section<input name="section" type="text" maxlength="24"></label>
+      <label class="enroll-password">Account Status
+        <select name="status">
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+          <option value="suspended">Suspended</option>
+        </select>
+      </label>
+      <div class="enroll-actions erp-dialog-actions">
+        <button type="submit" class="admin-primary-button">Save Changes</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Reset Password Modal -->
+  <dialog id="resetPasswordDialog" class="erp-dialog" aria-labelledby="resetPwdTitle">
+    <div class="erp-dialog-head">
+      <div>
+        <span class="eyebrow">SECURITY // CREDENTIAL RESET</span>
+        <h2 id="resetPwdTitle">Reset Student Password</h2>
+      </div>
+      <button type="button" class="erp-dialog-close" data-close-erp="resetPasswordDialog" aria-label="Close">×</button>
+    </div>
+    <form id="resetPasswordForm" class="enroll-form">
+      <input type="hidden" name="id">
+      <p id="resetPwdStudentLabel" class="erp-muted enroll-password"></p>
+      <label class="enroll-password">
+        New Password (8–128 chars)
+        <div class="erp-password-row">
+          <input id="resetPwdInput" name="password" type="text" minlength="8" maxlength="128" required>
+          <button id="generateResetPwdBtn" class="admin-secondary-button" type="button">Generate</button>
+        </div>
+      </label>
+      <div class="enroll-actions">
+        <button type="submit" class="admin-primary-button">Update Password</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/motion.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+
+</html>

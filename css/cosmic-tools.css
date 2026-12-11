@@ -1,0 +1,164 @@
+.ai-chat-page,
+.mcq-page {
+    position: relative;
+    isolation: isolate;
+    overflow-x: hidden;
+}
+
+.cosmic-scene {
+    position: fixed;
+    z-index: 0;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: .48;
+}
+
+.cosmic-orbit {
+    position: absolute;
+    top: 9vh;
+    right: -14vw;
+    width: min(74vw, 920px);
+    height: min(62vw, 560px);
+    border: 1px solid rgba(151, 164, 232, .12);
+    border-radius: 50%;
+    transform: rotate(-24deg);
+    animation: cosmic-orbit-revolution 76s linear infinite;
+}
+
+.cosmic-orbit::before {
+    position: absolute;
+    inset: 12%;
+    border: 1px solid rgba(169, 145, 246, .1);
+    border-radius: 50%;
+    content: "";
+}
+
+.cosmic-planet {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 13px;
+    height: 13px;
+    border: 1px solid rgba(223, 237, 255, .72);
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 25%, #f8ffff, #77d7e5 38%, #5474c4 78%);
+    box-shadow: 0 0 12px rgba(111, 204, 242, .8), 0 0 28px rgba(105, 117, 234, .5);
+    transform: translate(-50%, -50%);
+}
+
+.cosmic-orbit-two {
+    top: 21vh;
+    right: -7vw;
+    width: min(58vw, 710px);
+    height: min(78vw, 660px);
+    border-color: rgba(192, 154, 255, .1);
+    transform: rotate(31deg);
+    animation-duration: 104s;
+    animation-direction: reverse;
+}
+
+.cosmic-orbit-two::before {
+    inset: 16%;
+    border-color: rgba(105, 200, 220, .08);
+}
+
+.cosmic-orbit-two .cosmic-planet {
+    width: 9px;
+    height: 9px;
+    background: radial-gradient(circle at 30% 25%, #fff8e6, #ffc778 42%, #cc6c9e 82%);
+    box-shadow: 0 0 11px rgba(255, 190, 133, .78), 0 0 24px rgba(206, 120, 203, .42);
+}
+
+.ai-chat-container,
+.mcq-container {
+    position: relative;
+    z-index: 1;
+}
+
+.ai-hero,
+.mcq-hero {
+    animation: cosmic-content-arrive 650ms cubic-bezier(.2, .75, .3, 1) both;
+}
+
+.ai-chat-card,
+.mcq-panel {
+    position: relative;
+    animation: cosmic-panel-arrive 750ms cubic-bezier(.2, .75, .3, 1) both;
+}
+
+.ai-chat-card::before,
+.mcq-panel::before {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    border: 1px solid rgba(165, 155, 255, .16);
+    border-radius: inherit;
+    content: "";
+    pointer-events: none;
+    animation: cosmic-panel-glow 5s ease-in-out infinite;
+}
+
+.ai-chat-card > *,
+.mcq-panel > * {
+    position: relative;
+    z-index: 1;
+}
+
+@keyframes cosmic-orbit-revolution {
+    from { rotate: 0deg; }
+    to { rotate: 360deg; }
+}
+
+@keyframes cosmic-content-arrive {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cosmic-panel-arrive {
+    from { opacity: .65; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cosmic-panel-glow {
+    0%, 100% { opacity: .3; }
+    50% { opacity: .9; }
+}
+
+@media (max-width: 700px) {
+    .cosmic-scene {
+        opacity: .3;
+    }
+
+    .cosmic-orbit {
+        top: 15vh;
+        right: -52vw;
+        width: 110vw;
+        height: 78vw;
+    }
+
+    .cosmic-orbit-two {
+        top: 25vh;
+        right: -35vw;
+        width: 88vw;
+        height: 116vw;
+    }
+
+    .cosmic-planet {
+        width: 10px;
+        height: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cosmic-orbit,
+    .cosmic-planet,
+    .ai-hero,
+    .mcq-hero,
+    .ai-chat-card,
+    .mcq-panel,
+    .ai-chat-card::before,
+    .mcq-panel::before {
+        animation: none !important;
+    }
+}

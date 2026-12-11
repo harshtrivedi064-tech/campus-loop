@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#05070c">
+  <title>Campus Loop | Connected Campus OS</title>
+  <meta name="description"
+    content="Techkriti-inspired connected campus operating system: Student ERP, attendance, live feed, events, internships, AI MCQ maker, and resume studio.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/techkriti-theme.css">
+  <style>
+    .tk-home-main {
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .tk-hero {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: clamp(30px, 5vw, 68px) clamp(16px, 4vw, 32px) 44px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 36px;
+      align-items: center;
+    }
+
+    .tk-status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 12px;
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      border-radius: 5px;
+      background: rgba(0, 229, 255, 0.08);
+      color: var(--tk-cyan);
+      font-family: var(--tk-font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .tk-status-chip i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--tk-emerald);
+      box-shadow: 0 0 10px var(--tk-emerald);
+      animation: tk-pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes tk-pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.55; }
+    }
+
+    .tk-hero-title {
+      margin: 18px 0 16px;
+      font-size: clamp(36px, 6vw, 68px);
+      line-height: 0.98;
+      letter-spacing: -0.04em;
+    }
+
+    .tk-hero-title .accent-cyan {
+      color: var(--tk-cyan);
+    }
+
+    .tk-hero-title .accent-amber {
+      color: var(--tk-amber);
+    }
+
+    .tk-hero-sub {
+      margin: 0 0 26px;
+      max-width: 540px;
+      color: var(--tk-text-soft);
+      font-size: clamp(15px, 1.8vw, 17px);
+      line-height: 1.7;
+    }
+
+    .tk-hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .tk-btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: 7px;
+      border: 1px solid var(--tk-border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--tk-text);
+      text-decoration: none;
+      font-family: var(--tk-font-display);
+      font-size: 14px;
+      font-weight: 600;
+      transition: border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+    }
+
+    .tk-btn-secondary:hover {
+      border-color: var(--tk-cyan);
+      color: var(--tk-cyan);
+      transform: translateY(-2px);
+    }
+
+    .tk-hero-telemetry {
+      margin-top: 26px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 520px;
+    }
+
+    .tk-tel-box {
+      padding: 11px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--tk-border);
+      background: rgba(13, 20, 34, 0.72);
+    }
+
+    .tk-tel-box strong {
+      display: block;
+      font-family: var(--tk-font-mono);
+      font-size: 15px;
+      color: var(--tk-cyan);
+    }
+
+    .tk-tel-box span {
+      display: block;
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--tk-muted);
+    }
+
+    /* Kinetic Orbital Console — Interactive & Movable */
+    .tk-orbital-stage {
+      position: relative;
+      height: 500px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      border: 1px solid var(--tk-border);
+      background:
+        radial-gradient(circle at 50% 50%, rgba(0, 229, 255, 0.11), transparent 60%),
+        radial-gradient(circle at 80% 20%, rgba(255, 138, 31, 0.08), transparent 45%),
+        rgba(8, 12, 22, 0.92);
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .tk-orbital-stage:active {
+      cursor: grabbing;
+    }
+
+    .tk-stage-hud-top,
+    .tk-stage-hud-bottom {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .tk-stage-hud-top {
+      top: 12px;
+    }
+
+    .tk-stage-hud-bottom {
+      bottom: 12px;
+    }
+
+    .tk-hud-badge {
+      padding: 4px 8px;
+      border-radius: 5px;
+      border: 1px solid rgba(0, 229, 255, 0.24);
+      background: rgba(5, 7, 12, 0.78);
+      font-family: var(--tk-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.09em;
+      color: var(--tk-cyan);
+    }
+
+    .tk-hud-controls {
+      display: flex;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .tk-hud-btn {
+      min-height: 28px;
+      padding: 4px 9px;
+      border-radius: 5px;
+      border: 1px solid var(--tk-border);
+      background: rgba(11, 16, 28, 0.9);
+      color: var(--tk-text-soft);
+      font-family: var(--tk-font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tk-hud-btn:hover {
+      border-color: var(--tk-cyan);
+      color: var(--tk-cyan);
+    }
+
+    .tk-radar-sweep {
+      position: absolute;
+      width: 390px;
+      height: 390px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, rgba(0, 229, 255, 0.16) 0deg, rgba(0, 229, 255, 0) 68deg, transparent 360deg);
+      animation: tk-spin 9s linear infinite;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+
+    .tk-orbit-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px dashed rgba(0, 229, 255, 0.24);
+      pointer-events: none;
+    }
+
+    .tk-orbit-ring.r1 {
+      width: 196px;
+      height: 196px;
+      animation: tk-spin 24s linear infinite;
+    }
+
+    .tk-orbit-ring.r2 {
+      width: 332px;
+      height: 332px;
+      border-color: rgba(255, 138, 31, 0.25);
+      animation: tk-spin 36s linear infinite reverse;
+    }
+
+    .tk-orbit-ring.r3 {
+      width: 446px;
+      height: 446px;
+      border-style: solid;
+      border-color: rgba(148, 175, 219, 0.1);
+    }
+
+    @keyframes tk-spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .tk-tether-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .tk-orbit-core {
+      position: relative;
+      z-index: 3;
+      width: 122px;
+      height: 122px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 229, 255, 0.58);
+      background: radial-gradient(circle at 35% 30%, rgba(0, 229, 255, 0.25), rgba(5, 8, 16, 0.96));
+      box-shadow: 0 0 42px rgba(0, 229, 255, 0.24), inset 0 0 22px rgba(0, 229, 255, 0.14);
+      display: grid;
+      place-content: center;
+      text-align: center;
+      gap: 4px;
+      padding: 8px;
+      pointer-events: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .tk-orbit-core.amber-glow {
+      border-color: rgba(255, 138, 31, 0.72);
+      box-shadow: 0 0 44px rgba(255, 138, 31, 0.28), inset 0 0 22px rgba(255, 138, 31, 0.16);
+    }
+
+    .tk-orbit-core strong {
+      font-family: var(--tk-font-mono);
+      font-size: 18px;
+      color: var(--tk-cyan);
+      transition: color 0.2s ease;
+    }
+
+    .tk-orbit-core.amber-glow strong {
+      color: var(--tk-amber);
+    }
+
+    .tk-orbit-core span {
+      font-family: var(--tk-font-mono);
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      color: var(--tk-text-soft);
+    }
+
+    .tk-orbit-nodes {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .tk-orbit-link {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 158px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 175, 219, 0.24);
+      background: rgba(7, 11, 21, 0.92);
+      backdrop-filter: blur(10px);
+      color: var(--tk-text);
+      text-decoration: none;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      pointer-events: auto;
+      touch-action: none;
+      cursor: grab;
+      will-change: transform;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .tk-orbit-link:hover,
+    .tk-orbit-link.is-active {
+      border-color: var(--tk-cyan);
+      background: rgba(0, 229, 255, 0.12);
+      box-shadow: 0 0 26px rgba(0, 229, 255, 0.24);
+      z-index: 8;
+    }
+
+    .tk-orbit-link.amber:hover,
+    .tk-orbit-link.amber.is-active {
+      border-color: var(--tk-amber);
+      background: rgba(255, 138, 31, 0.14);
+      box-shadow: 0 0 26px rgba(255, 138, 31, 0.24);
+    }
+
+    .tk-orbit-link.is-dragging {
+      cursor: grabbing;
+      z-index: 12;
+      box-shadow: 0 18px 40px rgba(0, 229, 255, 0.34);
+    }
+
+    .tk-orbit-link-glyph {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      background: rgba(0, 229, 255, 0.14);
+      color: var(--tk-cyan);
+      font-family: var(--tk-font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .tk-orbit-link.amber .tk-orbit-link-glyph {
+      background: rgba(255, 138, 31, 0.16);
+      color: var(--tk-amber);
+    }
+
+    .tk-orbit-link strong {
+      display: block;
+      font-size: 12px;
+      line-height: 1.2;
+    }
+
+    .tk-orbit-link small {
+      display: block;
+      font-size: 10px;
+      color: var(--tk-muted);
+      line-height: 1.25;
+      margin-top: 2px;
+    }
+
+    /* Sections */
+    .tk-section {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 56px clamp(16px, 4vw, 32px);
+    }
+
+    .tk-section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    .tk-section-head h2 {
+      margin: 8px 0 0;
+      font-size: clamp(28px, 4.2vw, 44px);
+    }
+
+    .tk-section-head h2 span {
+      color: var(--tk-cyan);
+    }
+
+    .tk-section-head p {
+      margin: 0;
+      max-width: 440px;
+      color: var(--tk-muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .tk-module-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .tk-module-card {
+      padding: 22px;
+      border-radius: 10px;
+      border: 1px solid var(--tk-border);
+      background: linear-gradient(155deg, rgba(16, 24, 39, 0.92), rgba(9, 13, 22, 0.95));
+      color: var(--tk-text);
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .tk-module-card:hover {
+      border-color: var(--tk-cyan);
+      box-shadow: 0 18px 40px rgba(0, 229, 255, 0.12);
+    }
+
+    .tk-module-card.featured-erp {
+      border-color: rgba(255, 138, 31, 0.42);
+    }
+
+    .tk-module-card.featured-erp:hover {
+      border-color: var(--tk-amber);
+      box-shadow: 0 18px 40px rgba(255, 138, 31, 0.14);
+    }
+
+    .tk-module-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tk-module-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: rgba(0, 229, 255, 0.12);
+      color: var(--tk-cyan);
+      font-family: var(--tk-font-mono);
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .featured-erp .tk-module-icon {
+      background: rgba(255, 138, 31, 0.16);
+      color: var(--tk-amber);
+    }
+
+    .tk-module-code {
+      font-family: var(--tk-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--tk-muted);
+    }
+
+    .tk-module-card h3 {
+      margin: 0 0 6px;
+      font-size: 18px;
+    }
+
+    .tk-module-card p {
+      margin: 0;
+      color: var(--tk-muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .tk-module-cta {
+      font-family: var(--tk-font-mono);
+      font-size: 12px;
+      color: var(--tk-cyan);
+    }
+
+    .featured-erp .tk-module-cta {
+      color: var(--tk-amber);
+    }
+
+    /* Interactive Connected Flow */
+    .tk-flow-box {
+      padding: 26px;
+      border-radius: 12px;
+      border: 1px solid var(--tk-border);
+      background: rgba(11, 16, 28, 0.9);
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      gap: 24px;
+      align-items: center;
+    }
+
+    .tk-flow-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .tk-flow-pill {
+      min-height: 40px;
+      padding: 8px 13px;
+      border-radius: 7px;
+      border: 1px solid var(--tk-border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--tk-text-soft);
+      font-family: var(--tk-font-mono);
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .tk-flow-pill.active,
+    .tk-flow-pill:hover {
+      border-color: var(--tk-cyan);
+      color: var(--tk-cyan);
+      background: rgba(0, 229, 255, 0.1);
+    }
+
+    .tk-flow-detail {
+      padding: 20px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 229, 255, 0.28);
+      background: rgba(5, 7, 12, 0.78);
+    }
+
+    .tk-flow-detail h3 {
+      margin: 8px 0;
+      font-size: 20px;
+    }
+
+    .tk-flow-detail p {
+      margin: 0 0 14px;
+      color: var(--tk-text-soft);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    @media (max-width: 960px) {
+      .tk-hero,
+      .tk-flow-box {
+        grid-template-columns: 1fr;
+      }
+
+      .tk-module-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .tk-hero-telemetry,
+      .tk-module-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .tk-orbital-stage {
+        height: 410px;
+      }
+
+      .tk-orbit-link {
+        width: 126px;
+        padding: 7px 8px;
+        gap: 7px;
+      }
+
+      .tk-orbit-link small {
+        display: none;
+      }
+
+      .tk-orbit-core {
+        width: 96px;
+        height: 96px;
+      }
+
+      .tk-orbit-core strong {
+        font-size: 14px;
+      }
+
+      .tk-stage-hud-bottom .tk-hud-badge {
+        display: none;
+      }
+    }
+  </style>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+</head>
+
+<body class="home-page">
+  <nav class="navbar home-navbar">
+    <a href="index.html" class="home-brand">Campus Loop</a>
+    <div class="nav-links">
+      <a href="index.html" class="active">Home</a>
+      <a href="dashboard.html" id="homeDashboardLink" hidden>Dashboard</a>
+      <a href="feed.html">Feed</a>
+      <a href="attendance.html">Attendance</a>
+      <a href="events.html">Events</a>
+      <a href="mcq.html">MCQ Maker</a>
+      <a href="internships.html">Internships</a>
+    </div>
+    <div class="home-nav-actions">
+      <a href="login.html" id="homeAccountLink" class="nav-login">Login</a>
+      <button id="homeLogoutButton" type="button" hidden>Log out</button>
+      <button id="homeToolsButton" type="button" hidden>Tools</button>
+    </div>
+  </nav>
+
+  <dialog id="homeToolsDialog" class="home-tools-dialog">
+    <button id="closeHomeTools" type="button">×</button>
+    <a href="dashboard.html" id="homeToolsDashboardLink" hidden>Dashboard</a>
+  </dialog>
+
+  <main class="tk-home-main">
+    <section class="tk-hero">
+      <div data-reveal>
+        <p id="dashboardGreeting" class="dashboard-greeting" style="color:var(--tk-emerald);font-family:var(--tk-font-mono);font-size:12px;margin:0 0 10px;" hidden></p>
+        <span class="tk-status-chip"><i></i> CAMPUS LOOP OS // KINETIC EDITION</span>
+        <h1 class="tk-hero-title">
+          Your campus.<br>
+          <span class="accent-cyan">In motion.</span><br>
+          <span class="accent-amber">Fully connected.</span>
+        </h1>
+        <p class="tk-hero-sub">
+          From Admin Student ERP enrollment to real-time attendance telemetry, campus feed, tech events, internships, AI MCQ practice, and resume exports — every module works as one unified system.
+        </p>
+        <div class="tk-hero-actions">
+          <a class="universe-button universe-button-primary" style="padding:12px 20px;text-decoration:none;display:inline-flex;align-items:center;gap:8px;" href="login.html" id="homeGetStarted">
+            Launch Workspace <span>↗</span>
+          </a>
+          <a class="tk-btn-secondary" href="#campus-tools">
+            Explore 8 Modules <span>↘</span>
+          </a>
+        </div>
+
+        <div class="tk-hero-telemetry">
+          <div class="tk-tel-box">
+            <strong>ERP v2</strong>
+            <span>Admin enrollment</span>
+          </div>
+          <div class="tk-tel-box">
+            <strong>&lt; 2 taps</strong>
+            <span>Phone dock access</span>
+          </div>
+          <div class="tk-tel-box">
+            <strong>Ctrl + K</strong>
+            <span>Instant jump bar</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tk-orbital-stage tk-hud" id="campusScene" data-reveal data-reveal-delay="100">
+        <div class="tk-stage-hud-top">
+          <span class="tk-hud-badge" id="orbitTelemetryBadge">ORBIT // 06 ACTIVE NODES</span>
+          <div class="tk-hud-controls">
+            <button type="button" class="tk-hud-btn" id="orbitPauseBtn">Pause</button>
+            <button type="button" class="tk-hud-btn" id="orbitScatterBtn">Impulse</button>
+            <button type="button" class="tk-hud-btn" id="orbitResetBtn">Reset</button>
+          </div>
+        </div>
+
+        <span class="tk-radar-sweep" aria-hidden="true"></span>
+        <span class="tk-orbit-ring r1" aria-hidden="true"></span>
+        <span class="tk-orbit-ring r2" aria-hidden="true"></span>
+        <span class="tk-orbit-ring r3" aria-hidden="true"></span>
+
+        <svg class="tk-tether-svg" id="orbitTetherSvg" aria-hidden="true"></svg>
+
+        <div class="tk-orbit-core" id="orbitCoreBadge">
+          <img src="assets/logo.svg" alt="" width="38" height="38" style="margin:0 auto 2px;display:block;filter:drop-shadow(0 0 10px rgba(0,229,255,0.45));">
+          <strong id="orbitCoreCode">CL // 02</strong>
+          <span id="orbitCoreSub">CONNECTED CORE</span>
+        </div>
+
+        <div class="tk-orbit-nodes" id="orbitNodesLayer">
+          <a class="tk-orbit-link amber" href="admin.html" data-code="ERP // 01" data-sub="ADMIN ADMISSIONS" data-amber="1">
+            <span class="tk-orbit-link-glyph">⛨</span>
+            <span><strong>Student ERP</strong><small>Admin admissions</small></span>
+          </a>
+          <a class="tk-orbit-link" href="attendance.html" data-code="ATT // 02" data-sub="CLASS TELEMETRY">
+            <span class="tk-orbit-link-glyph">✓</span>
+            <span><strong>Attendance</strong><small>Live class telemetry</small></span>
+          </a>
+          <a class="tk-orbit-link" href="feed.html" data-code="NET // 03" data-sub="CAMPUS STREAM">
+            <span class="tk-orbit-link-glyph">◉</span>
+            <span><strong>Campus Feed</strong><small>Posts &amp; files</small></span>
+          </a>
+          <a class="tk-orbit-link" href="events.html" data-code="EVT // 04" data-sub="FESTS & RSVPS">
+            <span class="tk-orbit-link-glyph">✳</span>
+            <span><strong>Events</strong><small>Tech fests &amp; RSVPs</small></span>
+          </a>
+          <a class="tk-orbit-link" href="mcq.html" data-code="MCQ // 05" data-sub="AI EXAM ENGINE">
+            <span class="tk-orbit-link-glyph">Q</span>
+            <span><strong>MCQ Engine</strong><small>PDF to timed quiz</small></span>
+          </a>
+          <a class="tk-orbit-link" href="internships.html" data-code="INT // 06" data-sub="CAREER PORTAL">
+            <span class="tk-orbit-link-glyph">↗</span>
+            <span><strong>Internships</strong><small>Roles &amp; career</small></span>
+          </a>
+        </div>
+
+        <div class="tk-stage-hud-bottom">
+          <span class="tk-hud-badge">DRAG ANY NODE · SPIN STAGE · TAP TO LAUNCH</span>
+          <span class="tk-hud-badge" id="orbitAngleReadout">θ 000°</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="tk-ticker" aria-hidden="true">
+      <div class="tk-ticker-track">
+        <span class="tk-ticker-item"><i class="tk-ticker-dot"></i> STUDENT ERP CONSOLE</span>
+        <span class="tk-ticker-item"><i class="tk-ticker-dot amber"></i> SMART ATTENDANCE TELEMETRY</span>
+        <span class="tk-ticker-item"><i class="tk-ticker-dot"></i> CAMPUS COMMUNITY FEED</span>
+        <span class="tk-ticker-item"><i class="tk-ticker-dot amber"></i> EVENTS &amp; TECH FESTS</span>
+        <span class="tk-ticker-item"><i class="tk-ticker-dot"></i> AI MCQ GENERATOR</span>
+        <span class="tk-ticker-item"><i class="tk-ticker-dot amber"></i> INTERNSHIP PORTAL</span>
+        <span class="tk-ticker-item"><i class="tk-ticker-dot"></i> RESUME STUDIO</span>
+        <span class="tk-ticker-item"><i class="tk-ticker-dot amber"></i> AI COPILOT</span>
+        <span class="tk-ticker-item"><i class="tk-ticker-dot"></i> STUDENT ERP CONSOLE</span>
+        <span class="tk-ticker-item"><i class="tk-ticker-dot amber"></i> SMART ATTENDANCE TELEMETRY</span>
+        <span class="tk-ticker-item"><i class="tk-ticker-dot"></i> CAMPUS COMMUNITY FEED</span>
+        <span class="tk-ticker-item"><i class="tk-ticker-dot amber"></i> EVENTS &amp; TECH FESTS</span>
+        <span class="tk-ticker-item"><i class="tk-ticker-dot"></i> AI MCQ GENERATOR</span>
+        <span class="tk-ticker-item"><i class="tk-ticker-dot amber"></i> INTERNSHIP PORTAL</span>
+        <span class="tk-ticker-item"><i class="tk-ticker-dot"></i> RESUME STUDIO</span>
+        <span class="tk-ticker-item"><i class="tk-ticker-dot amber"></i> AI COPILOT</span>
+      </div>
+    </div>
+
+    <section class="tk-section" id="campus-tools">
+      <div class="tk-section-head" data-reveal>
+        <div>
+          <p class="eyebrow">MODULAR ARCHITECTURE // 08 SYSTEMS</p>
+          <h2>Everything connected. <span>Zero friction.</span></h2>
+        </div>
+        <p>Tap any module to jump straight in — unified navigation on desktop and thumb-zone app dock on mobile.</p>
+      </div>
+
+      <div class="tk-module-grid">
+        <a class="tk-module-card featured-erp tk-hud" href="admin.html" data-tilt data-reveal>
+          <div class="tk-module-top">
+            <span class="tk-module-icon">⛨</span>
+            <span class="tk-module-code">ADMIN // ERP-01</span>
+          </div>
+          <div>
+            <h3>Student Registration ERP</h3>
+            <p>Enroll students individually or via bulk CSV, auto-generate credentials, inspect 360° records, edit batches, and export registers.</p>
+          </div>
+          <span class="tk-module-cta">Open ERP Console ↗</span>
+        </a>
+
+        <a class="tk-module-card tk-hud" href="attendance.html" data-tilt data-reveal>
+          <div class="tk-module-top">
+            <span class="tk-module-icon">✓</span>
+            <span class="tk-module-code">SYS // ATT-02</span>
+          </div>
+          <div>
+            <h3>Attendance Telemetry</h3>
+            <p>Instructors mark live sessions; students monitor subject percentages, low-attendance alerts, and submit correction requests.</p>
+          </div>
+          <span class="tk-module-cta">Track Attendance ↗</span>
+        </a>
+
+        <a class="tk-module-card tk-hud" href="feed.html" data-tilt data-reveal>
+          <div class="tk-module-top">
+            <span class="tk-module-icon">◉</span>
+            <span class="tk-module-code">NET // FEED-03</span>
+          </div>
+          <div>
+            <h3>Campus Community Feed</h3>
+            <p>Share updates, code notes, PDFs, and placement news with category filters, bookmarks, reactions, and moderation.</p>
+          </div>
+          <span class="tk-module-cta">Open Feed ↗</span>
+        </a>
+
+        <a class="tk-module-card tk-hud" href="events.html" data-tilt data-reveal>
+          <div class="tk-module-top">
+            <span class="tk-module-icon">✳</span>
+            <span class="tk-module-code">LIVE // EVT-04</span>
+          </div>
+          <div>
+            <h3>Events &amp; Tech Fests</h3>
+            <p>Publish campus hackathons, workshops, and fests with photo banners, RSVP registration forms, and organizer rosters.</p>
+          </div>
+          <span class="tk-module-cta">Discover Events ↗</span>
+        </a>
+
+        <a class="tk-module-card tk-hud" href="internships.html" data-tilt data-reveal>
+          <div class="tk-module-top">
+            <span class="tk-module-icon">↗</span>
+            <span class="tk-module-code">CAREER // INT-05</span>
+          </div>
+          <div>
+            <h3>Internship Portal</h3>
+            <p>Explore verified roles, filter by work mode, apply directly with cover letters, and link straight from your Resume Studio.</p>
+          </div>
+          <span class="tk-module-cta">Explore Roles ↗</span>
+        </a>
+
+        <a class="tk-module-card tk-hud" href="mcq.html" data-tilt data-reveal>
+          <div class="tk-module-top">
+            <span class="tk-module-icon">Q</span>
+            <span class="tk-module-code">LAB // MCQ-06</span>
+          </div>
+          <div>
+            <h3>AI MCQ &amp; Exam Engine</h3>
+            <p>Convert lecture PDFs or any topic into timed practice exams with accuracy analytics synced to your Dashboard.</p>
+          </div>
+          <span class="tk-module-cta">Launch MCQ Lab ↗</span>
+        </a>
+
+        <a class="tk-module-card tk-hud" href="ai-chat.html" data-tilt data-reveal>
+          <div class="tk-module-top">
+            <span class="tk-module-icon">✦</span>
+            <span class="tk-module-code">COPILOT // AI-07</span>
+          </div>
+          <div>
+            <h3>AI Study Copilot</h3>
+            <p>Ask academic doubts, debug assignments, or attach study material for clear step-by-step explanations.</p>
+          </div>
+          <span class="tk-module-cta">Ask Copilot ↗</span>
+        </a>
+
+        <a class="tk-module-card tk-hud" href="resume.html" data-tilt data-reveal>
+          <div class="tk-module-top">
+            <span class="tk-module-icon">▤</span>
+            <span class="tk-module-code">STUDIO // CV-08</span>
+          </div>
+          <div>
+            <h3>Resume Studio</h3>
+            <p>Sync your Campus Loop profile details in one click, preview live templates, and export crisp A4 PDF resumes.</p>
+          </div>
+          <span class="tk-module-cta">Build Resume ↗</span>
+        </a>
+
+        <a class="tk-module-card tk-hud" href="dashboard.html" data-tilt data-reveal>
+          <div class="tk-module-top">
+            <span class="tk-module-icon">◈</span>
+            <span class="tk-module-code">HUB // DASH-09</span>
+          </div>
+          <div>
+            <h3>Student Command Hub</h3>
+            <p>Your personalized overview uniting quiz accuracy, attendance rings, upcoming events, feed activity, and deadlines.</p>
+          </div>
+          <span class="tk-module-cta">Open Hub ↗</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="tk-section" id="campus-experience">
+      <div class="tk-flow-box tk-hud" data-reveal>
+        <div>
+          <p class="eyebrow">CONNECTED PIPELINE // HOW IT FLOWS</p>
+          <h2 style="margin:8px 0 10px;font-size:clamp(24px,3.6vw,36px);">One student record powers <span>every tool.</span></h2>
+          <p style="color:var(--tk-muted);font-size:14px;line-height:1.65;">
+            Select a stage below to see how Campus Loop links admin ERP onboarding with daily student life.
+          </p>
+          <div class="tk-flow-pills" role="tablist">
+            <button type="button" class="tk-flow-pill active" data-flow="erp">01. Admin ERP</button>
+            <button type="button" class="tk-flow-pill" data-flow="daily">02. Daily Tracking</button>
+            <button type="button" class="tk-flow-pill" data-flow="study">03. AI Study Lab</button>
+            <button type="button" class="tk-flow-pill" data-flow="career">04. Career Launch</button>
+          </div>
+        </div>
+
+        <div class="tk-flow-detail" id="tkFlowDetail">
+          <span class="eyebrow" id="tkFlowEyebrow">STAGE 01 // ADMIN ADMISSION</span>
+          <h3 id="tkFlowTitle">Enroll once in Student ERP</h3>
+          <p id="tkFlowText">
+            Campus administrators register students individually or via bulk CSV with roll numbers, departments, programs, and credentials. Students immediately gain access to their Dashboard, Attendance roster, Events, and Internships.
+          </p>
+          <a id="tkFlowLink" class="tk-action-btn" href="admin.html">Open Student ERP ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="tk-section" style="padding-top:10px;">
+      <div class="home-finale tk-hud" style="padding:36px 26px;text-align:center;" data-reveal>
+        <p class="eyebrow">READY TO LAUNCH</p>
+        <h2 style="margin:10px 0 10px;font-size:clamp(26px,4vw,40px);">Step into the new <span>Campus Loop.</span></h2>
+        <p style="color:var(--tk-muted);max-width:520px;margin:0 auto 20px;">Sign in as a student, instructor, or campus administrator to experience the connected workflow.</p>
+        <a href="login.html" id="homeFinalCta" class="universe-button universe-button-primary" style="padding:12px 22px;text-decoration:none;display:inline-flex;align-items:center;gap:8px;">
+          Get Started <span>↗</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="universe-footer" style="max-width:1280px;margin:0 auto;padding:24px clamp(16px,4vw,32px);display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;font-size:12px;">
+    <span>Campus Loop OS · Built by Harsh Trivedi</span>
+    <span>Student ERP · Attendance · Feed · Events · Internships · AI Lab</span>
+  </footer>
+
+  <script src="js/motion.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/home.js"></script>
+  <script>
+    (() => {
+      const stages = {
+        erp: {
+          eyebrow: 'STAGE 01 // ADMIN ADMISSION',
+          title: 'Enroll once in Student ERP',
+          text: 'Campus administrators register students individually or via bulk CSV with roll numbers, departments, programs, and credentials. Students immediately gain access to their Dashboard, Attendance roster, Events, and Internships.',
+          href: 'admin.html',
+          cta: 'Open Student ERP ↗'
+        },
+        daily: {
+          eyebrow: 'STAGE 02 // LIVE CAMPUS SYNC',
+          title: 'Attendance, Feed & Events in sync',
+          text: 'Instructors mark class rosters, students monitor attendance alerts and submit corrections, and upcoming events or community posts surface automatically on the Dashboard.',
+          href: 'attendance.html',
+          cta: 'Open Attendance ↗'
+        },
+        study: {
+          eyebrow: 'STAGE 03 // AI PRACTICE',
+          title: 'PDF to MCQ + AI Copilot',
+          text: 'Upload lecture PDFs or enter any topic to generate timed quizzes. Quiz accuracy updates your Dashboard study telemetry while AI Copilot helps clear concepts.',
+          href: 'mcq.html',
+          cta: 'Open MCQ Engine ↗'
+        },
+        career: {
+          eyebrow: 'STAGE 04 // PLACEMENTS',
+          title: 'Resume Studio → Internship Portal',
+          text: 'Sync your enrolled campus profile straight into Resume Studio, export an ATS-ready PDF, and apply to verified campus internships in one seamless loop.',
+          href: 'resume.html',
+          cta: 'Open Resume Studio ↗'
+        }
+      };
+      document.querySelectorAll('.tk-flow-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tk-flow-pill').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const s = stages[btn.dataset.flow];
+          if (!s) return;
+          document.getElementById('tkFlowEyebrow').textContent = s.eyebrow;
+          document.getElementById('tkFlowTitle').textContent = s.title;
+          document.getElementById('tkFlowText').textContent = s.text;
+          const link = document.getElementById('tkFlowLink');
+          link.href = s.href;
+          link.textContent = s.cta;
+        });
+      });
+
+      // Interactive Movable Orbital Physics Engine
+      const stage = document.getElementById('campusScene');
+      const tetherSvg = document.getElementById('orbitTetherSvg');
+      const coreBadge = document.getElementById('orbitCoreBadge');
+      const coreCode = document.getElementById('orbitCoreCode');
+      const coreSub = document.getElementById('orbitCoreSub');
+      const angleReadout = document.getElementById('orbitAngleReadout');
+      const pauseBtn = document.getElementById('orbitPauseBtn');
+      const scatterBtn = document.getElementById('orbitScatterBtn');
+      const resetBtn = document.getElementById('orbitResetBtn');
+      const nodeEls = Array.from(document.querySelectorAll('#orbitNodesLayer .tk-orbit-link'));
+
+      if (stage && tetherSvg && nodeEls.length) {
+        const SVG_NS = 'http://www.w3.org/2000/svg';
+        let paused = false;
+        let masterAngle = 0;
+        let spinVelocity = 0.0042;
+        let hoveredIndex = -1;
+        let draggingNode = null;
+        let spinningStage = null;
+        let suppressClickUntil = 0;
+
+        const svgLines = [];
+        const svgPulses = [];
+        nodeEls.forEach((el, idx) => {
+          const line = document.createElementNS(SVG_NS, 'line');
+          line.setAttribute('stroke', el.dataset.amber ? 'rgba(255,138,31,0.42)' : 'rgba(0,229,255,0.34)');
+          line.setAttribute('stroke-width', '1.4');
+          line.setAttribute('stroke-dasharray', '4 4');
+          tetherSvg.appendChild(line);
+          svgLines.push(line);
+
+          const pulse = document.createElementNS(SVG_NS, 'circle');
+          pulse.setAttribute('r', '3.2');
+          pulse.setAttribute('fill', el.dataset.amber ? '#ff8a1f' : '#00e5ff');
+          tetherSvg.appendChild(pulse);
+          svgPulses.push(pulse);
+        });
+
+        const state = nodeEls.map((el, i) => ({
+          el,
+          baseAngle: (i / nodeEls.length) * Math.PI * 2 - Math.PI / 2,
+          angleOffset: 0,
+          radiusScale: i % 2 === 0 ? 1.0 : 0.92,
+          x: 0,
+          y: 0,
+          vx: 0,
+          vy: 0,
+          customX: null,
+          customY: null
+        }));
+
+        const setCoreInfo = (idx) => {
+          if (idx < 0) {
+            coreCode.textContent = 'CL // 02';
+            coreSub.textContent = 'CONNECTED CORE';
+            coreBadge.classList.remove('amber-glow');
+            return;
+          }
+          const el = nodeEls[idx];
+          coreCode.textContent = el.dataset.code || 'CL // 02';
+          coreSub.textContent = el.dataset.sub || 'ACTIVE MODULE';
+          coreBadge.classList.toggle('amber-glow', Boolean(el.dataset.amber));
+        };
+
+        const stageMetrics = () => {
+          const w = stage.clientWidth;
+          const h = stage.clientHeight;
+          const rx = Math.max(105, Math.min(w * 0.34, 198));
+          const ry = Math.max(100, Math.min(h * 0.33, 165));
+          return { w, h, cx: w / 2, cy: h / 2, rx, ry };
+        };
+
+        nodeEls.forEach((el, idx) => {
+          el.addEventListener('pointerenter', () => {
+            hoveredIndex = idx;
+            el.classList.add('is-active');
+            setCoreInfo(idx);
+          });
+          el.addEventListener('pointerleave', () => {
+            if (hoveredIndex === idx) hoveredIndex = -1;
+            el.classList.remove('is-active');
+            if (!draggingNode) setCoreInfo(-1);
+          });
+          el.addEventListener('click', e => {
+            if (Date.now() < suppressClickUntil) {
+              e.preventDefault();
+            }
+          });
+          el.addEventListener('pointerdown', e => {
+            e.stopPropagation();
+            el.setPointerCapture(e.pointerId);
+            const rect = stage.getBoundingClientRect();
+            const n = state[idx];
+            draggingNode = {
+              idx,
+              pointerId: e.pointerId,
+              startX: e.clientX,
+              startY: e.clientY,
+              lastX: e.clientX,
+              lastY: e.clientY,
+              moved: false,
+              offsetX: (e.clientX - rect.left) - n.x,
+              offsetY: (e.clientY - rect.top) - n.y
+            };
+            n.customX = n.x;
+            n.customY = n.y;
+            n.vx = 0;
+            n.vy = 0;
+            el.classList.add('is-dragging');
+            setCoreInfo(idx);
+          });
+          el.addEventListener('pointermove', e => {
+            if (!draggingNode || draggingNode.idx !== idx) return;
+            const rect = stage.getBoundingClientRect();
+            const dist = Math.hypot(e.clientX - draggingNode.startX, e.clientY - draggingNode.startY);
+            if (dist > 6) draggingNode.moved = true;
+
+            const n = state[idx];
+            const halfW = el.offsetWidth / 2 + 8;
+            const halfH = el.offsetHeight / 2 + 8;
+            const nextX = Math.max(halfW, Math.min(rect.width - halfW, (e.clientX - rect.left) - draggingNode.offsetX));
+            const nextY = Math.max(halfH + 26, Math.min(rect.height - halfH - 26, (e.clientY - rect.top) - draggingNode.offsetY));
+
+            n.vx = (e.clientX - draggingNode.lastX) * 0.45;
+            n.vy = (e.clientY - draggingNode.lastY) * 0.45;
+            n.customX = nextX;
+            n.customY = nextY;
+            draggingNode.lastX = e.clientX;
+            draggingNode.lastY = e.clientY;
+          });
+          const endNodeDrag = e => {
+            if (!draggingNode || draggingNode.idx !== idx) return;
+            if (draggingNode.moved) {
+              suppressClickUntil = Date.now() + 260;
+            }
+            el.classList.remove('is-dragging');
+            try { el.releasePointerCapture(e.pointerId); } catch {}
+            draggingNode = null;
+          };
+          el.addEventListener('pointerup', endNodeDrag);
+          el.addEventListener('pointercancel', endNodeDrag);
+        });
+
+        // Drag background of stage to spin the entire orbital constellation
+        stage.addEventListener('pointerdown', e => {
+          if (e.target.closest('.tk-hud-controls')) return;
+          const rect = stage.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          spinningStage = {
+            lastAngle: Math.atan2(e.clientY - cy, e.clientX - cx)
+          };
+        });
+        window.addEventListener('pointermove', e => {
+          if (!spinningStage) return;
+          const rect = stage.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          const curAngle = Math.atan2(e.clientY - cy, e.clientX - cx);
+          let delta = curAngle - spinningStage.lastAngle;
+          if (delta > Math.PI) delta -= Math.PI * 2;
+          if (delta < -Math.PI) delta += Math.PI * 2;
+          masterAngle += delta;
+          spinVelocity = Math.max(-0.08, Math.min(0.08, delta * 0.45));
+          spinningStage.lastAngle = curAngle;
+        });
+        window.addEventListener('pointerup', () => {
+          spinningStage = null;
+        });
+
+        pauseBtn.addEventListener('click', () => {
+          paused = !paused;
+          pauseBtn.textContent = paused ? 'Orbit' : 'Pause';
+        });
+
+        scatterBtn.addEventListener('click', () => {
+          const { w, h } = stageMetrics();
+          state.forEach(n => {
+            n.customX = n.x;
+            n.customY = n.y;
+            n.vx = (Math.random() - 0.5) * 14;
+            n.vy = (Math.random() - 0.5) * 14;
+            if (n.x === 0 && n.y === 0) {
+              n.customX = w / 2;
+              n.customY = h / 2;
+            }
+          });
+        });
+
+        resetBtn.addEventListener('click', () => {
+          paused = false;
+          pauseBtn.textContent = 'Pause';
+          spinVelocity = 0.0042;
+          state.forEach(n => {
+            n.customX = null;
+            n.customY = null;
+            n.vx = 0;
+            n.vy = 0;
+          });
+        });
+
+        let pulseTick = 0;
+        const stepOrbit = () => {
+          const { w, h, cx, cy, rx, ry } = stageMetrics();
+          tetherSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+          const baseSpeed = paused ? 0 : (hoveredIndex >= 0 ? 0.0012 : 0.0042);
+          spinVelocity += (baseSpeed - spinVelocity) * 0.04;
+          if (!spinningStage) masterAngle += spinVelocity;
+          pulseTick += 0.022;
+
+          const deg = Math.round(((masterAngle * 180 / Math.PI) % 360 + 360) % 360);
+          angleReadout.textContent = `θ ${String(deg).padStart(3, '0')}°`;
+
+          state.forEach((n, idx) => {
+            const halfW = n.el.offsetWidth / 2 || 74;
+            const halfH = n.el.offsetHeight / 2 || 24;
+
+            if (n.customX !== null && n.customY !== null) {
+              if (!draggingNode || draggingNode.idx !== idx) {
+                n.customX += n.vx;
+                n.customY += n.vy;
+                n.vx *= 0.94;
+                n.vy *= 0.94;
+                const minX = halfW + 8;
+                const maxX = w - halfW - 8;
+                const minY = halfH + 34;
+                const maxY = h - halfH - 34;
+                if (n.customX < minX || n.customX > maxX) {
+                  n.vx *= -0.78;
+                  n.customX = Math.max(minX, Math.min(maxX, n.customX));
+                }
+                if (n.customY < minY || n.customY > maxY) {
+                  n.vy *= -0.78;
+                  n.customY = Math.max(minY, Math.min(maxY, n.customY));
+                }
+              }
+              n.x = n.customX;
+              n.y = n.customY;
+            } else {
+              const theta = n.baseAngle + masterAngle;
+              n.x = cx + Math.cos(theta) * rx * n.radiusScale;
+              n.y = cy + Math.sin(theta) * ry * n.radiusScale;
+            }
+
+            const tx = n.x - halfW;
+            const ty = n.y - halfH;
+            const depthScale = hoveredIndex === idx ? 1.06 : (n.customX !== null ? 1 : 0.96 + 0.06 * ((n.y / h)));
+            n.el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${depthScale.toFixed(3)})`;
+
+            const line = svgLines[idx];
+            line.setAttribute('x1', cx.toFixed(1));
+            line.setAttribute('y1', cy.toFixed(1));
+            line.setAttribute('x2', n.x.toFixed(1));
+            line.setAttribute('y2', n.y.toFixed(1));
+            line.setAttribute('stroke-width', hoveredIndex === idx ? '2.2' : '1.2');
+
+            const t = (pulseTick + idx * 0.19) % 1;
+            const px = cx + (n.x - cx) * t;
+            const py = cy + (n.y - cy) * t;
+            svgPulses[idx].setAttribute('cx', px.toFixed(1));
+            svgPulses[idx].setAttribute('cy', py.toFixed(1));
+          });
+
+          requestAnimationFrame(stepOrbit);
+        };
+
+        requestAnimationFrame(stepOrbit);
+      }
+    })();
+  </script>
+</body>
+
+</html>

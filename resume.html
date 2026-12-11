@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#05070c">
+  <title>Resume Studio | Campus Loop</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/app-navigation.css">
+  <link rel="stylesheet" href="css/techkriti-theme.css">
+  <style>
+    .resume-page [hidden] {
+      display: none !important;
+    }
+
+    .resume-studio-wrap {
+      max-width: 1340px;
+      margin: 22px auto 48px;
+      padding: 0 clamp(14px, 3vw, 28px);
+    }
+
+    .resume-hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 24px;
+      margin-bottom: 20px;
+      border: 1px solid var(--tk-border);
+      border-radius: var(--tk-radius);
+      background: linear-gradient(155deg, rgba(16, 24, 39, 0.92), rgba(9, 13, 22, 0.95));
+    }
+
+    .resume-hero h1 {
+      margin: 8px 0 6px;
+      font-size: clamp(28px, 4vw, 40px);
+    }
+
+    .resume-hero h1 span {
+      color: var(--tk-cyan);
+    }
+
+    .resume-hero p {
+      margin: 0;
+      max-width: 560px;
+      color: var(--tk-muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .resume-hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .resume-mobile-switch {
+      display: none;
+    }
+
+    .resume-layout {
+      display: grid;
+      grid-template-columns: minmax(330px, 0.88fr) minmax(0, 1.12fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .resume-panel {
+      padding: 22px;
+      border: 1px solid var(--tk-border);
+      border-radius: var(--tk-radius);
+      background: linear-gradient(155deg, rgba(16, 24, 39, 0.92), rgba(9, 13, 22, 0.95));
+    }
+
+    .resume-meter {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      background: rgba(0, 229, 255, 0.06);
+      font-family: var(--tk-font-mono);
+      font-size: 11px;
+      color: var(--tk-cyan);
+    }
+
+    .resume-meter-bar {
+      flex: 1 1 auto;
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .resume-meter-bar > span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--tk-cyan), var(--tk-emerald));
+      transition: width 0.25s ease;
+    }
+
+    /* Template Selector Pills */
+    .resume-tpl-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 8px 0 16px;
+    }
+
+    .resume-tpl-btn {
+      min-height: 44px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--tk-border);
+      background: rgba(5, 7, 12, 0.68);
+      color: var(--tk-text-soft);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+    }
+
+    .resume-tpl-btn.active {
+      border-color: var(--tk-cyan);
+      background: rgba(0, 229, 255, 0.13);
+      color: var(--tk-cyan);
+    }
+
+    .resume-sr-select {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .resume-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 12px;
+    }
+
+    .resume-field-full {
+      grid-column: 1 / -1;
+    }
+
+    .resume-form-grid label {
+      display: block;
+      margin: 0 0 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--tk-text-soft);
+    }
+
+    .resume-form-grid input,
+    .resume-form-grid textarea {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    .resume-form-grid textarea {
+      min-height: 82px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .resume-section-tag {
+      grid-column: 1 / -1;
+      margin-top: 8px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--tk-border);
+      font-family: var(--tk-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--tk-amber);
+    }
+
+    .resume-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .resume-btn-sec {
+      min-height: 42px;
+      padding: 9px 14px;
+      border-radius: 7px;
+      border: 1px solid var(--tk-border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--tk-text-soft);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .resume-btn-sec:hover {
+      border-color: var(--tk-cyan);
+      color: var(--tk-cyan);
+    }
+
+    .draft-status {
+      min-height: 18px;
+      margin: 10px 0 0;
+      color: var(--tk-cyan);
+      font-family: var(--tk-font-mono);
+      font-size: 11px;
+    }
+
+    /* Live Preview Paper */
+    .resume-preview-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .resume-preview-bar h2 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    #resume {
+      background: #ffffff !important;
+      color: #162032 !important;
+      padding: clamp(24px, 4vw, 46px);
+      min-height: 760px;
+      border-radius: 8px;
+      border-top: 6px solid #0099cc;
+      overflow-wrap: anywhere;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52);
+    }
+
+    #resume h2 {
+      margin: 0;
+      color: #0b162c !important;
+      font-family: var(--tk-font-display);
+      font-size: clamp(26px, 3.6vw, 34px);
+      letter-spacing: -0.02em;
+    }
+
+    #resume .resume-headline {
+      margin: 6px 0 10px;
+      color: #0284c7 !important;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    #resume .contact {
+      margin: 4px 0;
+      color: #475569 !important;
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+
+    #outLinks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    #outLinks a {
+      color: #0369a1 !important;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
+    #resume h3 {
+      margin: 20px 0 8px;
+      padding-bottom: 5px;
+      border-bottom: 1.5px solid #cbd5e1;
+      color: #0f172a !important;
+      font-size: 12px;
+      font-family: var(--tk-font-mono);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    #resume .resume-text {
+      margin: 6px 0;
+      color: #1e293b !important;
+      font-size: 13.5px;
+      line-height: 1.58;
+      white-space: pre-wrap;
+    }
+
+    .resume-skill-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .resume-skill-chip {
+      padding: 3px 9px;
+      border-radius: 4px;
+      border: 1px solid #bae6fd;
+      background: #f0f9ff;
+      color: #0369a1;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Templates */
+    #resume.resume-template-classic {
+      border-top-color: #1e293b;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    #resume.resume-template-classic h2,
+    #resume.resume-template-classic h3 {
+      font-family: Georgia, "Times New Roman", serif;
+      border-bottom-color: #1e293b;
+    }
+
+    #resume.resume-template-modern {
+      border-top-color: #0891b2;
+    }
+
+    #resume.resume-template-tech {
+      border-top-color: #ea580c;
+    }
+    #resume.resume-template-tech .resume-headline {
+      color: #c2410c !important;
+    }
+    #resume.resume-template-tech h3 {
+      border-bottom-color: #fed7aa;
+      color: #9a3412 !important;
+    }
+
+    @media (max-width: 920px) {
+      .resume-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .resume-mobile-switch {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        padding: 4px;
+        margin-bottom: 14px;
+        border-radius: 8px;
+        border: 1px solid var(--tk-border);
+        background: rgba(5, 7, 12, 0.8);
+        position: sticky;
+        top: 66px;
+        z-index: 20;
+      }
+
+      .resume-mobile-tab {
+        min-height: 40px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--tk-muted);
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+      }
+
+      .resume-mobile-tab.active {
+        background: rgba(0, 229, 255, 0.15);
+        color: var(--tk-cyan);
+      }
+
+      .resume-pane-hidden-mobile {
+        display: none !important;
+      }
+
+      .resume-form-grid,
+      .resume-tpl-grid {
+        grid-template-columns: 1fr;
+      }
+
+      #resume {
+        min-height: 460px;
+        padding: 22px 18px;
+      }
+    }
+
+    @media print {
+      @page { size: A4; margin: 0; }
+      body, .resume-page { background: #ffffff !important; padding: 0 !important; }
+      body::before, #tkMotionCanvas, #tkScrollProgress, .tk-header, .tk-mobile-dock,
+      .resume-hero, .resume-mobile-switch, .form-panel, .resume-preview-bar {
+        display: none !important;
+      }
+      .resume-studio-wrap { margin: 0 !important; padding: 0 !important; max-width: none !important; }
+      .resume-layout { display: block !important; }
+      .resume-pane-hidden-mobile { display: block !important; }
+      #resume {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 14mm !important;
+        min-height: auto !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+    }
+  </style>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+</head>
+
+<body class="resume-page">
+  <header class="app-navbar">
+    <a class="resume-brand" href="index.html">Campus Loop</a>
+    <nav class="mcq-links" aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="resume.html" aria-current="page">Resume Studio</a>
+    </nav>
+  </header>
+
+  <main class="resume-studio-wrap">
+    <section class="resume-hero tk-hud" data-reveal>
+      <div>
+        <span class="eyebrow">STUDIO // ATS RESUME BUILDER</span>
+        <h1>Resume <span>Studio</span></h1>
+        <p>Sync your Campus Loop profile, craft ATS-clean sections, preview live templates, and export crisp A4 PDFs.</p>
+      </div>
+      <div class="resume-hero-actions">
+        <button type="button" class="resume-btn-sec" id="syncProfileBtn">↻ Sync Campus Profile</button>
+        <button type="button" class="resume-btn-sec" id="sampleFillBtn">✦ Load Sample</button>
+        <a class="tk-action-btn" href="internships.html">Apply to Internships ↗</a>
+      </div>
+    </section>
+
+    <div class="resume-mobile-switch" role="tablist" aria-label="Resume studio view">
+      <button type="button" class="resume-mobile-tab active" data-mobile-view="edit">✎ Edit Details</button>
+      <button type="button" class="resume-mobile-tab" data-mobile-view="preview">▤ Live Preview</button>
+    </div>
+
+    <div class="resume-layout">
+      <section class="resume-panel form-panel tk-hud" id="resumeEditPane" data-reveal>
+        <div class="resume-meter">
+          <span id="resumeMeterText">COMPLETENESS 0/6</span>
+          <div class="resume-meter-bar"><span id="resumeMeterFill"></span></div>
+        </div>
+
+        <form id="resumeForm">
+          <label style="font-size:12px;font-weight:600;color:var(--tk-text-soft);">Template style</label>
+          <div class="resume-tpl-grid" role="tablist">
+            <button type="button" class="resume-tpl-btn active" data-tpl="modern">Modern Cyan</button>
+            <button type="button" class="resume-tpl-btn" data-tpl="tech">Tech Amber</button>
+            <button type="button" class="resume-tpl-btn" data-tpl="classic">Classic Serif</button>
+          </div>
+          <select id="resumeTemplate" class="resume-sr-select" aria-label="Resume template">
+            <option value="modern">Modern</option>
+            <option value="tech">Tech Amber</option>
+            <option value="classic">Classic</option>
+          </select>
+
+          <div class="resume-form-grid">
+            <div class="resume-section-tag">01 // CONTACT &amp; HEADLINE</div>
+            <div>
+              <label for="name">Full Name *</label>
+              <input id="name" autocomplete="name" placeholder="Aarav Sharma" required>
+            </div>
+            <div>
+              <label for="headline">Target Role</label>
+              <input id="headline" placeholder="CSE Undergrad · Full-Stack Dev">
+            </div>
+            <div>
+              <label for="email">Email *</label>
+              <input id="email" type="email" autocomplete="email" placeholder="aarav@campus.edu" required>
+            </div>
+            <div>
+              <label for="phone">Phone</label>
+              <input id="phone" type="tel" autocomplete="tel" placeholder="+91 98765 43210">
+            </div>
+            <div>
+              <label for="location">City</label>
+              <input id="location" placeholder="Kanpur, UP">
+            </div>
+            <div>
+              <label for="linkedin">LinkedIn URL</label>
+              <input id="linkedin" type="url" placeholder="https://linkedin.com/in/...">
+            </div>
+            <div class="resume-field-full">
+              <label for="github">GitHub / Portfolio URL</label>
+              <input id="github" type="url" placeholder="https://github.com/...">
+            </div>
+
+            <div class="resume-section-tag">02 // ACADEMIC &amp; SKILLS</div>
+            <div class="resume-field-full">
+              <label for="summary">Professional Summary</label>
+              <textarea id="summary" placeholder="2–3 crisp lines about your engineering focus and strengths."></textarea>
+            </div>
+            <div class="resume-field-full">
+              <label for="education">Education</label>
+              <textarea id="education" placeholder="B.Tech CSE · CGPA 8.7/10 · Expected 2027"></textarea>
+            </div>
+            <div class="resume-field-full">
+              <label for="skills">Technical Skills (comma-separated for badges)</label>
+              <textarea id="skills" placeholder="TypeScript, React, Node.js, PostgreSQL, Python, Docker"></textarea>
+            </div>
+
+            <div class="resume-section-tag">03 // EXPERIENCE &amp; PROJECTS</div>
+            <div class="resume-field-full">
+              <label for="projects">Projects</label>
+              <textarea id="projects" placeholder="Campus Loop OS — Full-stack campus ERP &amp; AI platform..."></textarea>
+            </div>
+            <div class="resume-field-full">
+              <label for="experience">Experience / Hackathons</label>
+              <textarea id="experience" placeholder="Software Intern @ TechCorp — Built REST APIs..."></textarea>
+            </div>
+            <div class="resume-field-full">
+              <label for="achievements">Achievements &amp; Certifications</label>
+              <textarea id="achievements" placeholder="Winner, Techkriti Hackathon · AWS Cloud Practitioner"></textarea>
+            </div>
+          </div>
+
+          <div class="resume-actions">
+            <button type="submit" class="primary" style="padding:10px 18px;">Update Preview</button>
+            <button type="button" class="resume-btn-sec" id="saveBtn">Save Draft</button>
+            <button type="button" class="resume-btn-sec" id="loadBtn">Load Draft</button>
+          </div>
+          <p id="draftStatus" class="draft-status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section id="resumePreviewPane" class="resume-pane-hidden-mobile" data-reveal data-reveal-delay="80">
+        <div class="resume-preview-bar">
+          <h2 class="preview-title">Live A4 Preview</h2>
+          <button type="button" class="primary" id="pdfBtn" style="padding:10px 18px;">↓ Download / Print A4 PDF</button>
+        </div>
+
+        <div id="resume" class="resume-template-modern">
+          <h2 id="outName">Your Name</h2>
+          <p class="resume-headline" id="outHeadline"></p>
+          <p class="contact" id="outContact">Email · Phone · City</p>
+          <p class="contact" id="outLinks"></p>
+
+          <div id="summarySection">
+            <h3>Professional Summary</h3>
+            <p class="resume-text" id="outSummary">Your summary will appear here.</p>
+          </div>
+
+          <div id="educationSection">
+            <h3>Education</h3>
+            <p class="resume-text" id="outEducation">Your education will appear here.</p>
+          </div>
+
+          <div id="skillsSection">
+            <h3>Technical Skills</h3>
+            <p class="resume-text" id="outSkills">Your skills will appear here.</p>
+            <div id="outSkillChips" class="resume-skill-chips" hidden></div>
+          </div>
+
+          <div id="projectsSection">
+            <h3>Projects</h3>
+            <p class="resume-text" id="outProjects">Your projects will appear here.</p>
+          </div>
+
+          <div id="experienceSection">
+            <h3>Experience &amp; Activities</h3>
+            <p class="resume-text" id="outExperience">Your experience will appear here.</p>
+          </div>
+
+          <div id="achievementsSection">
+            <h3>Achievements &amp; Certifications</h3>
+            <p class="resume-text" id="outAchievements">Your achievements will appear here.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const fields = [
+      "name", "headline", "email", "phone", "location", "education",
+      "skills", "projects", "experience", "achievements", "summary",
+      "linkedin", "github", "resumeTemplate"
+    ];
+    const get = id => document.getElementById(id);
+    const draftStatus = get("draftStatus");
+
+    function setPreviewLink(container, label, value) {
+      const rawValue = value.trim();
+      if (!rawValue) return;
+      try {
+        const url = new URL(rawValue);
+        if (!["http:", "https:"].includes(url.protocol)) return;
+        const link = document.createElement("a");
+        link.href = url.href;
+        link.textContent = label;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        container.appendChild(link);
+      } catch {
+        return;
+      }
+    }
+
+    function updatePreview() {
+      get("outName").textContent = get("name").value.trim() || "Your Name";
+      get("outHeadline").textContent = get("headline").value.trim();
+      get("outHeadline").hidden = !get("outHeadline").textContent;
+
+      const contact = [
+        get("email").value.trim(),
+        get("phone").value.trim(),
+        get("location").value.trim()
+      ].filter(Boolean);
+      get("outContact").textContent = contact.join(" · ") || "Email · Phone · City";
+
+      const links = get("outLinks");
+      links.replaceChildren();
+      setPreviewLink(links, "LinkedIn", get("linkedin").value);
+      setPreviewLink(links, "GitHub", get("github").value);
+      links.hidden = !links.childElementCount;
+
+      const sections = [
+        ["summary", "outSummary", "summarySection", "Your summary will appear here."],
+        ["education", "outEducation", "educationSection", "Your education will appear here."],
+        ["skills", "outSkills", "skillsSection", "Your skills will appear here."],
+        ["projects", "outProjects", "projectsSection", "Your projects will appear here."],
+        ["experience", "outExperience", "experienceSection", "Your experience will appear here."],
+        ["achievements", "outAchievements", "achievementsSection", "Your achievements will appear here."]
+      ];
+
+      let completed = 0;
+      sections.forEach(([field, output, section, placeholder]) => {
+        const value = get(field).value.trim();
+        if (value) completed++;
+        get(output).textContent = value || placeholder;
+        get(section).hidden = !value;
+      });
+
+      const pct = Math.round((completed / sections.length) * 100);
+      get("resumeMeterText").textContent = `COMPLETENESS ${completed}/${sections.length}`;
+      get("resumeMeterFill").style.width = `${pct}%`;
+
+      // Render skill chips when comma-separated
+      const rawSkills = get("skills").value.trim();
+      const chipsWrap = get("outSkillChips");
+      chipsWrap.replaceChildren();
+      if (rawSkills && rawSkills.includes(",")) {
+        const parts = rawSkills.split(",").map(s => s.trim()).filter(Boolean).slice(0, 24);
+        parts.forEach(s => {
+          const span = document.createElement("span");
+          span.className = "resume-skill-chip";
+          span.textContent = s;
+          chipsWrap.appendChild(span);
+        });
+        get("outSkills").hidden = true;
+        chipsWrap.hidden = false;
+      } else {
+        get("outSkills").hidden = false;
+        chipsWrap.hidden = true;
+      }
+
+      const tpl = get("resumeTemplate").value || "modern";
+      get("resume").className = `resume-template-${tpl}`;
+      document.querySelectorAll(".resume-tpl-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tpl === tpl);
+      });
+    }
+
+    function draftData() {
+      return Object.fromEntries(fields.map(id => [id, get(id).value]));
+    }
+
+    function saveDraft(showMessage = true) {
+      try {
+        localStorage.setItem("campusLoopResumeDraft", JSON.stringify(draftData()));
+        if (showMessage) draftStatus.textContent = "Draft saved in this browser.";
+        return true;
+      } catch {
+        draftStatus.textContent = "Could not save draft.";
+        return false;
+      }
+    }
+
+    function loadDraft(showMessage = true) {
+      try {
+        const saved = localStorage.getItem("campusLoopResumeDraft");
+        if (!saved) {
+          if (showMessage) draftStatus.textContent = "No saved draft found.";
+          return false;
+        }
+        const data = JSON.parse(saved);
+        fields.forEach(id => {
+          if (typeof data[id] === "string") get(id).value = data[id];
+        });
+        updatePreview();
+        if (showMessage) draftStatus.textContent = "Saved draft loaded.";
+        return true;
+      } catch {
+        draftStatus.textContent = "Could not load saved draft.";
+        return false;
+      }
+    }
+
+    document.querySelectorAll(".resume-tpl-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        get("resumeTemplate").value = btn.dataset.tpl;
+        updatePreview();
+        saveDraft(false);
+      });
+    });
+
+    document.querySelectorAll(".resume-mobile-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        const view = tab.dataset.mobileView;
+        document.querySelectorAll(".resume-mobile-tab").forEach(t => t.classList.toggle("active", t === tab));
+        get("resumeEditPane").classList.toggle("resume-pane-hidden-mobile", view !== "edit");
+        get("resumePreviewPane").classList.toggle("resume-pane-hidden-mobile", view !== "preview");
+      });
+    });
+
+    get("sampleFillBtn").addEventListener("click", () => {
+      get("name").value = "Aarav Sharma";
+      get("headline").value = "B.Tech CSE Undergrad · Full-Stack & AI Systems";
+      get("email").value = "aarav.sharma@campus.edu";
+      get("phone").value = "+91 98765 43210";
+      get("location").value = "Kanpur, Uttar Pradesh";
+      get("linkedin").value = "https://www.linkedin.com/in/aarav-sharma";
+      get("github").value = "https://github.com/aarav-sharma";
+      get("summary").value = "Computer Science undergraduate building fast, accessible web platforms and applied AI study tools. Passionate about clean architecture and developer UX.";
+      get("education").value = "B.Tech in Computer Science & Engineering (2024–2028) · CGPA: 8.9/10";
+      get("skills").value = "JavaScript, TypeScript, Node.js, Express, PostgreSQL, HTML5, CSS3, Python, Git";
+      get("projects").value = "Campus Loop OS — Designed a connected campus ERP, attendance telemetry, and AI quiz platform.\nSmart Attendance Tracker — Built real-time roster verification and CSV reporting.";
+      get("experience").value = "Web Engineering Lead · Campus Tech Club (2025–Present)\nLed a 4-member student team shipping event portals for 1,200+ attendees.";
+      get("achievements").value = "Finalist, Techkriti Software Hackathon 2026 · Top 5% in Institute DSA Challenge";
+      updatePreview();
+      saveDraft(false);
+      draftStatus.textContent = "Sample resume loaded — customize any field!";
+    });
+
+    get("resumeForm").addEventListener("input", () => {
+      updatePreview();
+      if (saveDraft(false)) draftStatus.textContent = "Autosaved.";
+    });
+    get("resumeForm").addEventListener("change", updatePreview);
+    get("resumeForm").addEventListener("submit", event => {
+      event.preventDefault();
+      updatePreview();
+      draftStatus.textContent = "Preview updated.";
+    });
+    get("saveBtn").addEventListener("click", () => saveDraft());
+    get("loadBtn").addEventListener("click", () => loadDraft());
+    get("pdfBtn").addEventListener("click", () => {
+      updatePreview();
+      window.print();
+    });
+
+    get("syncProfileBtn").addEventListener("click", async () => {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        draftStatus.textContent = "Sign in first to sync your Campus Loop profile.";
+        return;
+      }
+      const apiBase = window.location.protocol === "file:" || /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)
+        ? "http://localhost:3000"
+        : "";
+      draftStatus.textContent = "Syncing from Campus Loop profile...";
+      try {
+        const res = await fetch(apiBase + "/profile", {
+          headers: { Authorization: "Bearer " + token }
+        });
+        const data = await res.json();
+        if (!res.ok || !data.user) throw new Error(data.error || "Unable to fetch profile.");
+        const u = data.user;
+        if (u.name && !get("name").value.trim()) get("name").value = u.name;
+        if (u.email && !get("email").value.trim()) get("email").value = u.email;
+        const eduParts = [u.program || u.branch, u.year ? `Year ${u.year}` : ""].filter(Boolean);
+        if (eduParts.length && !get("education").value.trim()) {
+          get("education").value = eduParts.join(" · ");
+        }
+        if (eduParts.length && !get("headline").value.trim()) {
+          get("headline").value = eduParts.join(" · ") + " Student";
+        }
+        updatePreview();
+        saveDraft(false);
+        draftStatus.textContent = "Synced profile details from your Campus Loop account.";
+      } catch (err) {
+        draftStatus.textContent = err.message;
+      }
+    });
+
+    loadDraft(false);
+    updatePreview();
+  </script>
+  <script src="js/motion.js"></script>
+  <script src="js/shell.js"></script>
+</body>
+
+</html>

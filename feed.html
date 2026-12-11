@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#05070c">
+  <title>Campus Feed | Campus Loop</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/feed.css">
+  <link rel="stylesheet" href="css/app-navigation.css">
+  <link rel="stylesheet" href="css/techkriti-theme.css">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+</head>
+
+<body class="feed-page">
+  <nav class="navbar">
+    <a href="index.html" class="feed-brand">Campus <span>Loop</span></a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="feed.html" class="active" aria-current="page">Feed</a>
+      <a href="#" onclick="logout(); return false;">Logout</a>
+    </div>
+  </nav>
+
+  <main class="feed-container">
+    <header class="feed-hero tk-hud" data-reveal>
+      <div>
+        <span class="feed-tag">STREAM // CAMPUS COMMUNITY</span>
+        <h1>Campus <span>Community</span></h1>
+        <p>Share project launches, notes, placement insights, and campus discussions in real time.</p>
+      </div>
+      <div class="feed-hero-links">
+        <a class="feed-hero-pill" href="events.html">✳ Events</a>
+        <a class="feed-hero-pill" href="internships.html">↗ Internships</a>
+        <a class="feed-hero-pill" href="ai-chat.html">✦ AI Copilot</a>
+      </div>
+    </header>
+
+    <div class="feed-layout">
+      <section>
+        <div class="feed-card tk-hud" data-reveal>
+          <div class="feed-composer-head">
+            <div>
+              <h2>Broadcast an update</h2>
+              <p class="feed-muted" style="margin:0;">Attach images or study PDFs and tag a topic.</p>
+            </div>
+          </div>
+
+          <form id="quickPostForm">
+            <textarea id="quickPostContent" placeholder="Share an idea, note, or campus update..." maxlength="2000"
+              aria-label="Write a campus post"></textarea>
+
+            <div id="attachmentPreview" class="feed-attachment-preview" hidden></div>
+
+            <div class="feed-composer-footer">
+              <div class="feed-composer-options">
+                <select id="postCategory" aria-label="Post category">
+                  <option value="General">General</option>
+                  <option value="Technology">Technology</option>
+                  <option value="Placement">Placement</option>
+                  <option value="Events">Events</option>
+                  <option value="Study Material">Study Material</option>
+                </select>
+                <label class="feed-attachment-label" for="postAttachment">📎 Image or PDF</label>
+                <input id="postAttachment" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
+              </div>
+              <button class="feed-button" type="submit">Publish Post ↗</button>
+            </div>
+            <p id="quickPostMessage" class="feed-message" role="status"></p>
+          </form>
+        </div>
+
+        <div class="feed-card" data-reveal>
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+            <div>
+              <h2>Live Campus Stream</h2>
+              <p id="feedResultCount" class="feed-muted" style="margin:2px 0 0;" aria-live="polite"></p>
+            </div>
+          </div>
+
+          <div class="feed-chip-bar" id="feedChipBar" role="tablist" aria-label="Quick topic filter">
+            <button type="button" class="feed-chip active" data-cat="" data-saved="all">All Posts</button>
+            <button type="button" class="feed-chip" data-cat="Technology" data-saved="all">Technology</button>
+            <button type="button" class="feed-chip" data-cat="Placement" data-saved="all">Placement</button>
+            <button type="button" class="feed-chip" data-cat="Events" data-saved="all">Events</button>
+            <button type="button" class="feed-chip" data-cat="Study Material" data-saved="all">Study Material</button>
+            <button type="button" class="feed-chip" data-cat="" data-saved="saved">★ Saved</button>
+          </div>
+
+          <div class="feed-toolbar">
+            <input id="feedSearch" type="search" placeholder="Search posts..." aria-label="Search posts by text or author">
+            <input id="feedAuthor" type="search" placeholder="Filter by author..." aria-label="Filter by author">
+            <select id="feedCategory" aria-label="Filter by category">
+              <option value="">All categories</option>
+              <option>Technology</option>
+              <option>Placement</option>
+              <option>Events</option>
+              <option>Study Material</option>
+              <option>General</option>
+            </select>
+            <select id="feedSort" aria-label="Sort posts">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="trending">Trending</option>
+              <option value="most-liked">Most liked</option>
+            </select>
+            <select id="feedSaved" aria-label="Show saved posts">
+              <option value="all">All posts</option>
+              <option value="saved">Saved posts</option>
+            </select>
+          </div>
+
+          <div id="quickFeedPosts">
+            <p class="feed-muted">Loading campus posts...</p>
+          </div>
+          <button id="loadMorePosts" class="feed-button feed-load-more" type="button" hidden>Load more posts</button>
+        </div>
+      </section>
+
+      <aside>
+        <div class="feed-card tk-hud" data-reveal>
+          <span class="eyebrow" style="font-size:10px;">CONNECTED MODULES</span>
+          <h2 style="margin-top:6px;">Campus Shortcuts</h2>
+          <a class="feed-side-item" href="events.html"><span>✳ Events &amp; Tech Fests</span><span>↗</span></a>
+          <a class="feed-side-item" href="internships.html"><span>↗ Internship Board</span><span>↗</span></a>
+          <a class="feed-side-item" href="attendance.html"><span>✓ Attendance Tracker</span><span>↗</span></a>
+          <a class="feed-side-item" href="mcq.html"><span>Q MCQ Exam Engine</span><span>↗</span></a>
+          <a class="feed-side-item" href="ai-chat.html"><span>✦ AI Copilot</span><span>↗</span></a>
+        </div>
+
+        <div class="feed-card" data-reveal>
+          <span class="eyebrow" style="font-size:10px;">GUIDELINES</span>
+          <h2 style="margin-top:6px;">High-Signal Feed</h2>
+          <p class="feed-muted">
+            Share lecture PDFs, hackathon teams, project demos, and placement prep notes. Save important posts for quick revision later.
+          </p>
+        </div>
+
+        <div id="moderationPanel" class="feed-card" hidden>
+          <span class="eyebrow" style="font-size:10px;">ADMIN MODERATION</span>
+          <h2 style="margin-top:6px;">Reported Queue</h2>
+          <p class="feed-muted">Review posts flagged by the campus community.</p>
+          <div id="moderationReports" aria-live="polite"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="feed-footer">Campus Loop OS · Community Stream</footer>
+
+  <script src="js/motion.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/feed.js"></script>
+  <script>
+    (() => {
+      const catSelect = document.getElementById('feedCategory');
+      const savedSelect = document.getElementById('feedSaved');
+      document.querySelectorAll('#feedChipBar .feed-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          document.querySelectorAll('#feedChipBar .feed-chip').forEach(c => c.classList.remove('active'));
+          chip.classList.add('active');
+          catSelect.value = chip.dataset.cat || '';
+          savedSelect.value = chip.dataset.saved || 'all';
+          catSelect.dispatchEvent(new Event('change'));
+        });
+      });
+    })();
+  </script>
+</body>
+
+</html>

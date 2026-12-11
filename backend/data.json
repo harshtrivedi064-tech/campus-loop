@@ -1,0 +1,204 @@
+{
+  "users": [
+    {
+      "id": 1791473203433,
+      "name": "utgweui",
+      "email": "krish@gmail",
+      "password": "$2a$10$7/C9pdBVdWZEBrcWoZeR1O5IgFzyUU5KLFZ.wgOGiZSUFv9JASLm.",
+      "role": "instructor"
+    },
+    {
+      "id": 1791559112658,
+      "name": "vansh",
+      "email": "vansh@gmail.com",
+      "password": "$2a$10$cOqv3HUxVpJK7lFAqr4UV.4kLqBCC2FSnhrowDtQSQuNfI2qf78Ta",
+      "role": "instructor"
+    },
+    {
+      "id": 1791559773203,
+      "name": "vansh",
+      "email": "vanshu@fgmail.com",
+      "password": "$2a$10$SHVgjrSTw80MrFMyPBrS9uGTJF2KjGj79IpaYSWARmk0tEbWs6rF.",
+      "role": "student"
+    },
+    {
+      "id": 1791559850052,
+      "name": "krishna",
+      "email": "krishna@gmail",
+      "password": "$2a$10$Hkgw4RVByzWPu.V3kpt4RO1GYoJsJhMLbinvDxRDHO2vhNalowSk2",
+      "role": "student"
+    },
+    {
+      "id": 1791617814444,
+      "name": "harsh",
+      "email": "bhola@gmail.com",
+      "password": "$2a$10$1KtknesbhFKyT6vy0YpMDOgVIq.RuhnKdveRIRpSRW7YYtUpnBLTS",
+      "role": "instructor"
+    },
+    {
+      "id": 1791738307018,
+      "name": "harsh",
+      "email": "trievdi@gmail.com",
+      "password": "$2a$10$scViOZdwDZcNcRVHdDbXtu.bMAa1mZzo04cOZAIRdlag7.G4cIeK.",
+      "role": "student"
+    },
+    {
+      "id": 1791738903412,
+      "name": "harsh",
+      "email": "vanshu@gmail.com",
+      "password": "$2a$10$TXXGtT/xmmBpzXfjo4XBk.HCTH3YwbCPlOqfDhU0INRuqlaV8qo/y",
+      "role": "instructor"
+    },
+    {
+      "id": 1791739053375,
+      "name": "krishna",
+      "email": "krishnatrivedi@gmail.com",
+      "password": "$2a$10$vEULcJcudw02TxThZZDjL.wUwOPfrmNNY3msQAuFdgPXmQO0eBFBS",
+      "role": "instructor"
+    },
+    {
+      "id": 1792336899227,
+      "name": "vansh",
+      "email": "vans@gmail.com",
+      "password": "$2a$10$JsRGU01CcP3fdK5Z/vBwe.nzQJRgQnqygyp3FnYceUcKAUCAt.Q7u",
+      "role": "instructor"
+    },
+    {
+      "id": 1793283641731,
+      "name": "vanshu",
+      "email": "vanshu@gmail",
+      "password": "$2a$10$71oh.0NrtiBbGpxpyRmogeQIByEKpLR19SgF4PC1rRjWcQdLi7zw.",
+      "role": "instructor"
+    },
+    {
+      "id": 1793987047829,
+      "name": "raj",
+      "email": "raj@gmail.com",
+      "password": "$2a$10$sCD6GZMKegD8tde567/jgO37Pz5ekN/dzldxqIpSsEad9NduJl6fG",
+      "role": "instructor"
+    },
+    {
+      "id": 1796454213032,
+      "name": "Harsh",
+      "email": "harshtrivedi@gmail.com",
+      "password": "$2a$10$MH0ZDFtN4T9b0lXNWmQPCO4YQg2He3fK7/QjghONSe9ptWXrHgLn.",
+      "role": "instructor",
+      "createdAt": "2026-12-05T07:03:33.032Z"
+    },
+    {
+      "id": 1796454346390,
+      "name": "Campus Admin",
+      "email": "admin@campusloop.local",
+      "password": "$2a$10$wimyhnTsg/E4RFefkajIWuT1aZ4mxSQqXDd.l07s6ncGrBKtODTti",
+      "role": "admin"
+    },
+    {
+      "id": 1796454547071,
+      "name": "Preeti Trivedi",
+      "email": "18001@ht.in",
+      "password": "$2a$10$VhjJcD9.VAAtnnW3iMqydu4ADgEbLDYiN7hzoWbeqBWZNYw.m68oO",
+      "role": "student",
+      "studentId": "18001",
+      "department": "B.tech",
+      "program": "CSE",
+      "branch": "CSE",
+      "year": 1,
+      "enrolledBy": 1796454346390,
+      "createdAt": "2026-12-05T07:09:07.072Z"
+    },
+    {
+      "id": 1797006204011,
+      "name": "harsh trivedi",
+      "email": "harshtrivedi064@outlook.com",
+      "password": "$2a$10$ciqI8upUPanZT91qatOuouddXSV8QAAoV7LBy2xMZMyFzqby5eFVu",
+      "role": "instructor",
+      "createdAt": "2026-12-11T16:23:24.011Z"
+    }
+  ],
+  "posts": [
+    {
+      "id": 1791473324438,
+      "userId": 1791473203433,
+      "name": "utgweui",
+      "text": "fgbbbbbbbbbbbbbbbbbbbbbb",
+      "time": "2026-10-08T15:28:44.438Z",
+      "likes": [],
+      "dislikes": [],
+      "comments": [],
+      "savedBy": [],
+      "reports": [],
+      "category": "General"
+    },
+    {
+      "id": 1791473319478,
+      "userId": 1791473203433,
+      "name": "utgweui",
+      "text": "ythjnfgn",
+      "time": "2026-10-08T15:28:39.478Z",
+      "likes": [],
+      "dislikes": [],
+      "comments": [],
+      "savedBy": [],
+      "reports": [],
+      "category": "General"
+    }
+  ],
+  "attendanceSessions": [
+    {
+      "id": "f7567783-a79d-4a9a-8a39-ac3507aca5be",
+      "className": "maths",
+      "date": "2026-10-29",
+      "instructorId": 1793283641731,
+      "records": [
+        {
+          "userId": 1791559773203,
+          "status": "absent"
+        },
+        {
+          "userId": 1791559850052,
+          "status": "present"
+        },
+        {
+          "userId": 1791738307018,
+          "status": "present"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "194580c2-fc93-41a6-974c-0daff69124ca",
+      "title": "udbhav",
+      "date": "2026-10-10",
+      "time": "17:09",
+      "location": "ground",
+      "description": "No extra details provided.",
+      "organizer": "utgweui",
+      "organizerId": 1791473203433,
+      "rsvps": [
+        {
+          "userId": 1791559112658,
+          "name": "vansh",
+          "status": "going",
+          "updatedAt": "2026-10-09T15:23:37.918Z"
+        },
+        {
+          "userId": 1791559850052,
+          "name": "krishna",
+          "status": "interested",
+          "updatedAt": "2026-10-10T07:32:24.174Z"
+        },
+        {
+          "userId": 1791617814444,
+          "name": "harsh",
+          "status": "going",
+          "updatedAt": "2026-10-10T07:37:29.696Z"
+        }
+      ],
+      "createdAt": "2026-10-08T15:27:59.088Z"
+    }
+  ],
+  "attendanceReports": [],
+  "internships": [],
+  "quizzes": []
+}

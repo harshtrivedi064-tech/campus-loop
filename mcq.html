@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#05070c">
+  <title>MCQ Exam Engine | Campus Loop</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/mcq.css">
+  <link rel="stylesheet" href="css/app-navigation.css">
+  <link rel="stylesheet" href="css/techkriti-theme.css">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+</head>
+
+<body class="mcq-page">
+  <header class="mcq-nav">
+    <div class="mcq-brand">Campus <span>Loop</span></div>
+    <nav class="mcq-links" aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="mcq.html" class="active" aria-current="page">MCQ Maker</a>
+      <a href="#" class="mcq-logout" id="mcqLogout">Logout</a>
+    </nav>
+  </header>
+
+  <main class="mcq-container">
+    <section class="mcq-hero tk-hud" data-reveal>
+      <div>
+        <span class="mcq-tag">LAB // AI EXAM &amp; STUDY ENGINE</span>
+        <h1>Notes to <span class="mcq-gradient">Timed Quizzes</span></h1>
+        <p>Drop a lecture PDF or type any topic to generate revision guides, practice sets, or timed exams synced to your Dashboard.</p>
+      </div>
+      <div class="mcq-hero-links">
+        <a class="mcq-hero-pill" href="ai-chat.html">✦ Ask AI Copilot</a>
+        <a class="mcq-hero-pill" href="dashboard.html">◈ Study Progress</a>
+      </div>
+    </section>
+
+    <section class="mcq-layout">
+      <div class="mcq-panel tk-hud" data-reveal>
+        <h2>Quiz &amp; Study Builder</h2>
+        <p class="mcq-muted">Configure your source, difficulty, and exam rules in seconds.</p>
+
+        <form id="mcqForm">
+          <span class="mcq-label">Source material</span>
+          <div class="mcq-seg-group" id="sourceTabs" role="tablist">
+            <button type="button" class="mcq-seg-btn active" data-source="pdf">📄 Study PDF</button>
+            <button type="button" class="mcq-seg-btn" data-source="topic">⌨ Topic Mode</button>
+          </div>
+          <select class="mcq-select mcq-sr-select" id="generationSource" aria-label="Question source">
+            <option value="pdf">Study PDF</option>
+            <option value="topic">Enter a topic</option>
+          </select>
+
+          <div id="pdfSourceFields">
+            <label id="uploadZone" class="mcq-upload-zone" for="pdfFile">
+              <span class="mcq-upload-icon" aria-hidden="true">⇪</span>
+              <strong>Drop PDF here or tap to browse</strong>
+              <span class="mcq-muted" style="margin:0;">PDF format · Max 10 MB</span>
+              <span id="fileName" class="mcq-file-name">No file selected</span>
+              <input class="mcq-file" type="file" id="pdfFile" accept=".pdf,application/pdf" required>
+            </label>
+            <button id="removeFile" class="mcq-remove-file" type="button" hidden>Remove file</button>
+          </div>
+
+          <div class="mcq-fields-grid">
+            <div>
+              <label class="mcq-label" for="subject">Subject</label>
+              <input class="mcq-topic-input" id="subject" type="text" maxlength="100" placeholder="e.g. Data Structures">
+            </div>
+            <div>
+              <label class="mcq-label" for="chapter">Chapter</label>
+              <input class="mcq-topic-input" id="chapter" type="text" maxlength="100" placeholder="e.g. Graphs">
+            </div>
+            <div class="mcq-field-full">
+              <label class="mcq-label" for="topic">Topic or focus area</label>
+              <input class="mcq-topic-input" id="topic" type="text" maxlength="120" placeholder="e.g. Dijkstra shortest-path &amp; BFS">
+            </div>
+          </div>
+
+          <span class="mcq-label">Output mode</span>
+          <div class="mcq-seg-group" id="activityTabs" role="tablist">
+            <button type="button" class="mcq-seg-btn active" data-activity="quiz">✓ Practice / Exam</button>
+            <button type="button" class="mcq-seg-btn" data-activity="study">▤ Study Guide</button>
+          </div>
+          <select class="mcq-select mcq-sr-select" id="activityMode" aria-label="Activity mode">
+            <option value="quiz">Practice quiz or exam</option>
+            <option value="study">Study guide and revision notes</option>
+          </select>
+
+          <div id="quizOptions" class="mcq-fields-grid">
+            <div>
+              <label class="mcq-label" for="qCount">Questions</label>
+              <select class="mcq-select" id="qCount">
+                <option value="5">5 questions</option>
+                <option value="10" selected>10 questions</option>
+                <option value="15">15 questions</option>
+                <option value="20">20 questions</option>
+                <option value="30">30 questions</option>
+                <option value="50">50 questions</option>
+              </select>
+            </div>
+            <div>
+              <label class="mcq-label" for="difficulty">Difficulty</label>
+              <select class="mcq-select" id="difficulty">
+                <option value="mixed">Mixed</option>
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard">Hard</option>
+              </select>
+            </div>
+            <div>
+              <label class="mcq-label" for="examMode">Format</label>
+              <select class="mcq-select" id="examMode">
+                <option value="practice">Practice · untimed</option>
+                <option value="exam">Exam · timed</option>
+              </select>
+            </div>
+            <div id="examSettings">
+              <label class="mcq-label" for="examDuration">Duration</label>
+              <select class="mcq-select" id="examDuration">
+                <option value="10">10 mins</option>
+                <option value="20">20 mins</option>
+                <option value="30" selected>30 mins</option>
+                <option value="45">45 mins</option>
+                <option value="60">60 mins</option>
+                <option value="90">90 mins</option>
+              </select>
+            </div>
+            <div>
+              <label class="mcq-label" for="negativeMarking">Negative marking</label>
+              <select class="mcq-select" id="negativeMarking">
+                <option value="0">None (0)</option>
+                <option value="0.25">−0.25 marks</option>
+                <option value="0.5">−0.5 marks</option>
+                <option value="1">−1 mark</option>
+              </select>
+            </div>
+            <div>
+              <label class="mcq-label" for="quizMode">Layout</label>
+              <select class="mcq-select" id="quizMode">
+                <option value="single">Step-by-step</option>
+                <option value="all">All questions</option>
+              </select>
+            </div>
+          </div>
+
+          <button class="mcq-generate" id="generateBtn" type="submit">✦ Generate MCQs</button>
+        </form>
+
+        <div class="mcq-status" id="status" role="status" aria-live="polite"></div>
+
+        <div class="mcq-tip">
+          <strong>TIP:</strong> Use step-by-step mode with "Mark for review" to simulate real competitive exams.
+        </div>
+      </div>
+
+      <div class="mcq-panel tk-hud" data-reveal data-reveal-delay="80">
+        <div class="mcq-results-head">
+          <h2 id="resultsTitle">Your quiz</h2>
+          <span class="mcq-pill" id="resultsPill">INTERACTIVE QUIZ</span>
+        </div>
+
+        <section id="studyGuide" class="mcq-study-guide" hidden aria-labelledby="studyGuideTitle">
+          <div class="mcq-study-heading">
+            <div>
+              <h3 id="studyGuideTitle" style="margin:0 0 4px;">Study guide</h3>
+              <span id="studyGuideSource" class="mcq-muted" style="margin:0;"></span>
+            </div>
+            <span class="mcq-study-badge">READ &amp; REVISE</span>
+          </div>
+          <div id="studyGuideContent" class="mcq-study-content">
+            <p>Choose a PDF or enter a subject/topic, then generate a study guide to begin.</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button id="studyToQuiz" class="mcq-control primary" type="button">Ready to test yourself?</button>
+            <a class="mcq-control" style="text-decoration:none;display:inline-flex;align-items:center;" href="ai-chat.html">Discuss in AI Copilot ↗</a>
+          </div>
+        </section>
+
+        <div id="quizWorkspace">
+          <div class="mcq-empty" id="emptyState">
+            <div class="mcq-empty-icon">Q</div>
+            <h3>Exam Workspace Ready</h3>
+            <p>Upload a PDF or switch to Topic Mode on the left to generate questions or study notes.</p>
+          </div>
+
+          <div id="quizProgress" class="mcq-progress" hidden>
+            <span id="progressLabel"></span>
+            <progress id="progressBar" value="0" max="1"></progress>
+          </div>
+          <div id="examToolbar" class="mcq-exam-toolbar" hidden>
+            <span id="examTimer" class="mcq-timer" aria-live="polite"></span>
+            <span id="answeredSummary" class="mcq-muted" style="margin:0;"></span>
+          </div>
+          <nav id="questionPalette" class="mcq-question-palette" aria-label="Question navigation" hidden></nav>
+          <div id="quiz"></div>
+          <div id="quizControls" class="mcq-quiz-controls" hidden>
+            <div id="stepControls" class="mcq-step-controls" hidden>
+              <button id="previousQuestion" class="mcq-control" type="button">← Prev</button>
+              <span id="questionPosition" class="mcq-muted" style="margin:0;"></span>
+              <button id="nextQuestion" class="mcq-control" type="button">Next →</button>
+            </div>
+            <button id="markForReview" class="mcq-control" type="button">☆ Mark for review</button>
+            <button id="submitQuiz" class="mcq-control primary" type="button">Submit Quiz</button>
+            <button id="restartQuiz" class="mcq-control" type="button" hidden>Restart Quiz</button>
+          </div>
+          <div class="mcq-score" id="scoreBar" role="status" aria-live="polite" hidden></div>
+          <section id="resultDetails" class="mcq-result-details" hidden></section>
+        </div>
+
+        <section class="mcq-history-panel">
+          <div class="mcq-results-head">
+            <h2>Saved Quiz History</h2>
+            <button id="refreshHistory" class="mcq-control" type="button">↻ Refresh</button>
+          </div>
+          <div id="quizHistory" aria-live="polite"><p class="mcq-muted">Loading saved quizzes…</p></div>
+        </section>
+      </div>
+    </section>
+
+    <footer class="mcq-footer">Campus Loop OS · AI Exam &amp; Study Engine</footer>
+  </main>
+
+  <script src="js/motion.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/mcq.js"></script>
+  <script>
+    (() => {
+      const srcSelect = document.getElementById('generationSource');
+      const actSelect = document.getElementById('activityMode');
+
+      document.querySelectorAll('#sourceTabs .mcq-seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#sourceTabs .mcq-seg-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          srcSelect.value = btn.dataset.source;
+          srcSelect.dispatchEvent(new Event('change'));
+        });
+      });
+
+      document.querySelectorAll('#activityTabs .mcq-seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#activityTabs .mcq-seg-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          actSelect.value = btn.dataset.activity;
+          actSelect.dispatchEvent(new Event('change'));
+        });
+      });
+
+      actSelect.addEventListener('change', () => {
+        document.querySelectorAll('#activityTabs .mcq-seg-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.activity === actSelect.value);
+        });
+      });
+    })();
+  </script>
+</body>
+
+</html>
